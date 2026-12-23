@@ -15,7 +15,7 @@ body {
   width: 100%;
   height: 100%;
   margin: 0;
-  background: #10131a;
+  background: #0d1118;
 }
 
 body {
@@ -25,4 +25,19 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+// Installed app (PWA window or Capacitor): behave like an app surface, not a document.
+html.app-mode {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+
+  body {
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
 }

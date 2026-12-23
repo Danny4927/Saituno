@@ -1,10 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { DisplayModeService } from './core/platform/display-mode.service';
+import { TunerAppPage } from './features/tuner-app/tuner-app.page';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet],
+  imports: [IonApp, IonRouterOutlet, TunerAppPage],
   templateUrl: './app.component.html'
 })
-export class AppComponent {}
+export class AppComponent {
+  readonly isApp = inject(DisplayModeService).isApp;
+}

@@ -63,7 +63,7 @@ export class AudioService implements OnDestroy {
       typeof AudioWorkletNode === 'undefined'
     ) {
       this._status.set('unsupported');
-      this._errorMessage.set('Dieser Browser unterstützt die benötigte Audiofunktion nicht.');
+      this._errorMessage.set('Dieses Gerät unterstützt die benötigte Audiofunktion nicht.');
       return;
     }
 
@@ -139,7 +139,7 @@ export class AudioService implements OnDestroy {
         ) {
           this._status.set('suspended');
           this._errorMessage.set(
-            'Die Audioverarbeitung wurde vom Browser pausiert. Tippe erneut auf Mikrofon aktivieren.'
+            'Die Audioverarbeitung wurde vom System pausiert. Tippe erneut auf Mikrofon aktivieren.'
           );
         }
       };
@@ -157,7 +157,7 @@ export class AudioService implements OnDestroy {
         if (!this.receivedWorkletMessage && this._status() === 'listening') {
           this._status.set('error');
           this._errorMessage.set(
-            'Das Mikrofon wurde freigegeben, aber die Audioverarbeitung erhält keine Daten. Bitte lade die Seite neu und versuche es erneut.'
+            'Das Mikrofon wurde freigegeben, aber die Audioverarbeitung erhält keine Daten. Bitte starte Saituno neu und versuche es erneut.'
           );
           void this.releaseAudioResources();
         }
@@ -210,7 +210,7 @@ export class AudioService implements OnDestroy {
       await this.audioContext.resume();
     }
     if (this.audioContext.state !== 'running') {
-      throw new Error('Der Browser hat die Audioverarbeitung nicht gestartet.');
+      throw new Error('Die Audioverarbeitung konnte nicht gestartet werden.');
     }
   }
 

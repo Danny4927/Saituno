@@ -73,6 +73,8 @@ The workflow signs and verifies the APK, generates a SHA-256 checksum and attach
 
 The web app includes a web manifest and Angular service-worker configuration. The production build registers the service worker; development mode does not. The manifest uses relative start and scope URLs so it can be hosted below a repository path.
 
+When Saituno runs as an installed app (`display-mode: standalone`, iOS home screen or Capacitor), `DisplayModeService` switches from the website (`features/home`) to a dedicated app screen (`features/tuner-app`). Both share their state logic in `features/tuner/tuner-page.base.ts`. All PNG icons and splash screens are generated from `public/icons/saituno.svg` with `npm run icons`.
+
 ## Instruments and tunings
 
 The tuner includes data-driven presets for:

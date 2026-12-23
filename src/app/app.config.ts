@@ -13,7 +13,7 @@ import { routes } from './app.routes';
 export const appConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideIonicAngular(),
+    provideIonicAngular({ experimentalCloseWatcher: true }),
     provideRouter(routes, withHashLocation()),
     provideAppInitializer(() => inject(SettingsService).load()),
     provideServiceWorker('ngsw-worker.js', {
