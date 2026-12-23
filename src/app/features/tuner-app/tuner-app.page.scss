@@ -1,0 +1,350 @@
+// Ionic moves the open sheet out of this host, so it needs the same tokens.
+:host,
+.selection-sheet {
+  --accent: #c2f279;
+  --surface: #0d1118;
+  --raised: #1b2430;
+  --text: #f4f6f8;
+  --muted: #9aa4b3;
+  --tone: var(--muted);
+  --ion-background-color: var(--surface);
+  --ion-text-color: var(--text);
+  --ion-color-primary: var(--accent);
+  --ion-color-primary-contrast: #172014;
+  color: var(--text);
+}
+ion-toolbar {
+  --background: var(--surface);
+  --min-height: 56px;
+}
+ion-content {
+  --background: var(--surface);
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.selection-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--text);
+  font-size: 17px;
+
+  span,
+  ion-icon {
+    color: var(--muted);
+  }
+  &:active {
+    background: var(--raised);
+  }
+}
+.screen {
+  min-height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  &.is-flat {
+    --tone: #75c9ff;
+  }
+  &.is-sharp {
+    --tone: #ffbd77;
+  }
+  &.is-tuned {
+    --tone: var(--accent);
+  }
+}
+.gauge {
+  position: relative;
+  width: min(100%, 48dvh);
+
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+}
+.arc,
+.arc-target {
+  fill: none;
+  stroke: #2a3544;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.arc-target {
+  stroke: var(--accent);
+}
+.tick {
+  stroke: #566274;
+  stroke-width: 1.5;
+
+  &.major {
+    stroke: var(--muted);
+    stroke-width: 2;
+  }
+}
+.marker {
+  transform-origin: 160px 160px;
+  transition:
+    transform 120ms linear,
+    opacity 200ms ease;
+  opacity: 0;
+
+  line {
+    stroke: var(--tone);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+  .is-flat &,
+  .is-sharp &,
+  .is-tuned & {
+    opacity: 1;
+  }
+}
+.note {
+  position: absolute;
+  inset: 34% 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(29vw, 15dvh, 128px);
+  font-weight: 650;
+  line-height: 1;
+  color: var(--muted);
+
+  sub {
+    align-self: flex-end;
+    margin: 0 0 10% 4px;
+    font-size: 0.26em;
+    font-weight: 500;
+    line-height: 1;
+    vertical-align: baseline;
+    color: var(--muted);
+  }
+  &.is-empty {
+    font-weight: 300;
+    opacity: 0.6;
+  }
+  .is-flat &,
+  .is-sharp & {
+    color: var(--text);
+  }
+  .is-tuned & {
+    color: var(--accent);
+  }
+}
+.reading {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0 0;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+
+  strong {
+    color: var(--tone);
+  }
+}
+.status {
+  // Room for three lines, so changing messages never move the gauge.
+  min-height: 66px;
+  max-width: 340px;
+  margin: 12px 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: #c4ccd6;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+ion-segment {
+  --background: var(--raised);
+  border-radius: 12px;
+}
+ion-segment-button {
+  --color: var(--muted);
+  --color-checked: var(--text);
+  --indicator-color: #344154;
+  min-height: 44px;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+
+  &.md {
+    --color-checked: var(--accent);
+    --indicator-color: var(--accent);
+  }
+}
+.strings {
+  display: flex;
+  gap: 8px;
+}
+.string {
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 650;
+  transition: transform 100ms ease;
+
+  sub {
+    margin-left: 1px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  &.selected {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  &:active {
+    transform: scale(0.94);
+  }
+}
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--accent);
+  color: #172014;
+  font-size: 17px;
+  font-weight: 700;
+  transition: transform 100ms ease;
+
+  ion-icon {
+    font-size: 22px;
+  }
+  &.is-active {
+    background: var(--raised);
+    color: var(--text);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.selection-sheet {
+  --height: auto;
+  --background: #151c27;
+  --border-radius: 24px;
+  --max-width: 520px;
+}
+.sheet {
+  padding: 28px 20px max(20px, env(safe-area-inset-bottom));
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  ion-segment {
+    margin-bottom: 24px;
+  }
+  ion-list {
+    margin-bottom: 20px;
+    padding: 0;
+    // Same height for two to five tunings, so the sheet does not jump.
+    min-height: 260px;
+    background: transparent;
+  }
+  ion-item {
+    --background: transparent;
+    --padding-start: 4px;
+    --inner-padding-end: 4px;
+    --min-height: 52px;
+    font-size: 17px;
+  }
+}
+ion-radio {
+  --color: var(--muted);
+  --color-checked: var(--accent);
+}
+.privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  ion-toolbar {
+    --min-height: 48px;
+  }
+  .screen {
+    max-width: 960px;
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+  }
+  .stage,
+  .controls {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .gauge {
+    width: min(100%, 72dvh);
+  }
+  .note {
+    font-size: 21dvh;
+  }
+  .status {
+    margin-bottom: 0;
+  }
+  .sheet ion-list {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

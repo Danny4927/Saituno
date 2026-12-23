@@ -1,3 +1,9 @@
 <ion-app>
-  <ion-router-outlet />
+  @if (isApp()) {
+    @defer (when isApp()) {
+      <app-tuner-app class="ion-page" />
+    }
+  } @else {
+    <ion-router-outlet />
+  }
 </ion-app>

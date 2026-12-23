@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "icons": "node scripts/generate-icons.mjs",
     "native:add:android": "cap add android",
     "native:add:ios": "cap add ios",
     "native:sync": "cap sync",

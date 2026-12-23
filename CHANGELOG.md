@@ -17,6 +17,8 @@ Phase 6 release preparation is implemented. Public release is pending Phase 7 de
 - Tag-triggered Android APK release workflow with protected signing and SHA-256 checksum.
 
 ### Improved
+- Installed app (PWA, Android, iOS) now opens a dedicated full-screen tuner instead of the website: no hero, footer or page scrolling, thumb-reachable controls, a gauge display and a bottom sheet for instrument and tuning. The browser version is unchanged.
+- Saituno icons and dark splash screens replace the Capacitor placeholders; PNG icons for home screens, including iOS.
 - Moved component HTML into dedicated external template files and enabled Angular zoneless change detection.
 - Keyboard navigation, visible focus, tuner labels and screen-reader announcements.
 - App metadata, PWA icon declaration and native app version consistency.

@@ -1,0 +1,166 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <button
+      type="button"
+      class="selection-button"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="isSheetOpen()"
+      [attr.aria-label]="
+        'Instrument und Stimmung wählen, aktuell ' + activeInstrument().name + ', ' + activeTuning().name
+      "
+      (click)="isSheetOpen.set(true)"
+      data-testid="open-sheet"
+    >
+      <strong>{{ activeInstrument().name }}</strong>
+      <span>{{ activeTuning().name }}</span>
+      <ion-icon name="chevron-down" aria-hidden="true" />
+    </button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [forceOverscroll]="false">
+  <main class="screen" data-testid="app-screen">
+    <h1 class="visually-hidden">Saituno Stimmgerät</h1>
+    <section
+      class="stage"
+      aria-label="Stimmanzeige"
+      [class.is-live]="isListening()"
+      [class.is-tuned]="isInTune()"
+      [class.is-flat]="tuningStatus() === 'flat'"
+      [class.is-sharp]="tuningStatus() === 'sharp'"
+    >
+      <div class="gauge">
+        <svg viewBox="0 0 320 172" role="img" [attr.aria-label]="meterDescription()">
+          <path class="arc" d="M30.1 85 A150 150 0 0 1 289.9 85" />
+          <path class="arc-target" d="M150.6 10.3 A150 150 0 0 1 169.4 10.3" />
+          @for (tick of gaugeTicks; track tick.cents) {
+          <line
+            class="tick"
+            [class.major]="tick.major"
+            x1="160"
+            x2="160"
+            y1="22"
+            [attr.y2]="tick.major ? 36 : 29"
+            [attr.transform]="tick.transform"
+          />
+          }
+          <g class="marker" [style.transform]="markerTransform()">
+            <line x1="160" x2="160" y1="4" y2="44" />
+          </g>
+        </svg>
+        <div class="note" [class.is-empty]="!activeString()" data-testid="app-note">
+          <span>{{ activeString()?.note ?? '–' }}</span>
+          @if (activeString(); as string) {<sub>{{ string.octave }}</sub>}
+        </div>
+      </div>
+      <p class="reading">
+        <strong data-testid="app-cents"
+          >{{ deviationCents() === null ? '–' : (deviationCents()! > 0 ? '+' : '') +
+          deviationCents()!.toFixed(0) }} Cent</strong
+        >
+        <span>{{ measurement() ? measurement()!.frequency.toFixed(1) + ' Hz' : '– Hz' }}</span>
+      </p>
+      <p class="status" role="status" aria-live="polite" data-testid="tuner-status">
+        {{ statusMessage() }}
+      </p>
+    </section>
+
+    <section class="controls" aria-label="Bedienung">
+      <ion-segment
+        [value]="selectionMode()"
+        (ionChange)="setMode($event.detail.value === 'manual' ? 'manual' : 'auto')"
+        aria-label="Saitenauswahl"
+        data-testid="app-mode"
+      >
+        <ion-segment-button value="auto"><ion-label>Automatisch</ion-label></ion-segment-button>
+        <ion-segment-button value="manual"><ion-label>Manuell</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <div class="strings" role="group" aria-label="Saite auswählen">
+        @for (string of strings(); track string.id + string.label) {
+        <button
+          type="button"
+          class="string"
+          [class.selected]="activeString()?.id === string.id"
+          [attr.aria-pressed]="activeString()?.id === string.id"
+          [attr.aria-label]="'Saite ' + string.label + ', ' + string.note + string.octave"
+          (click)="selectString(string.id)"
+          [attr.data-testid]="'string-' + string.id"
+        >
+          {{ string.note }}<sub>{{ string.octave }}</sub>
+        </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="primary"
+        [class.is-active]="isListening()"
+        [disabled]="status() === 'requesting'"
+        (click)="toggleAudio()"
+        data-testid="tuner-toggle"
+      >
+        <ion-icon [name]="isListening() ? 'stop' : 'mic'" aria-hidden="true" />
+        @if (status() === 'requesting') { Mikrofon wird gestartet … } @else if (isListening()) {
+        Stimmgerät stoppen } @else if (status() === 'paused' || status() === 'suspended') { Mikrofon
+        erneut aktivieren } @else { Mikrofon aktivieren }
+      </button>
+    </section>
+  </main>
+</ion-content>
+
+<ion-modal
+  class="selection-sheet"
+  [isOpen]="isSheetOpen()"
+  [initialBreakpoint]="1"
+  [breakpoints]="[0, 1]"
+  (didDismiss)="isSheetOpen.set(false)"
+  aria-label="Instrument und Stimmung"
+>
+  <ng-template>
+    <div class="sheet" data-testid="selection-sheet">
+      <h2>Instrument</h2>
+      <ion-segment
+        [value]="selectedInstrumentId()"
+        (ionChange)="chooseInstrument('' + $event.detail.value)"
+        aria-label="Instrument"
+      >
+        @for (instrument of instruments; track instrument.id) {
+        <ion-segment-button
+          [value]="instrument.id"
+          [attr.data-testid]="'instrument-' + instrument.id"
+        >
+          <ion-label>{{ instrument.name }}</ion-label>
+        </ion-segment-button>
+        }
+      </ion-segment>
+      <h2>Stimmung</h2>
+      <ion-list lines="none">
+        <ion-radio-group
+          [value]="selectedTuningId()"
+          (ionChange)="chooseTuning($event.detail.value)"
+          aria-label="Stimmung"
+        >
+          @for (tuning of availableTunings(); track tuning.id) {
+          <ion-item>
+            <ion-radio [value]="tuning.id" [attr.data-testid]="'tuning-' + tuning.id"
+              >{{ tuning.name }}</ion-radio
+            >
+          </ion-item>
+          }
+        </ion-radio-group>
+      </ion-list>
+      <button
+        type="button"
+        class="primary"
+        (click)="isSheetOpen.set(false)"
+        data-testid="close-sheet"
+      >
+        Fertig
+      </button>
+      <p class="privacy">
+        <ion-icon name="lock-closed" aria-hidden="true" /> Dein Audio bleibt auf diesem Gerät.
+      </p>
+    </div>
+  </ng-template>
+</ion-modal>
