@@ -9,6 +9,10 @@ The format follows Keep a Changelog. Versions follow Semantic Versioning.
 Phase 6 release preparation is implemented. Public release is pending Phase 7 device validation, calibrated audio measurements, manual accessibility/license review and signing setup.
 
 ### Added
+- Adjustable reference pitch A4 from 415 to 466 Hz.
+- Light theme; the appearance follows the system unless chosen otherwise.
+- English interface; the language follows the system unless chosen otherwise.
+- Open-source license notices in the settings.
 - Browser-based instrument tuner for guitar, ukulele and bass.
 - Local microphone processing with Web Audio API, AudioWorklet and YIN pitch detection.
 - Local persistence for instrument, tuning and string-selection preferences.
@@ -17,6 +21,8 @@ Phase 6 release preparation is implemented. Public release is pending Phase 7 de
 - Tag-triggered Android APK release workflow with protected signing and SHA-256 checksum.
 
 ### Improved
+- The microphone no longer stays on when you leave the app while the permission prompt is open.
+- Screen readers get correct page landmarks, dialog names and button labels.
 - Installed app (PWA, Android, iOS) now opens a dedicated full-screen tuner instead of the website: no hero, footer or page scrolling, thumb-reachable controls, a gauge display and a bottom sheet for instrument and tuning. The browser version is unchanged.
 - Saituno icons and dark splash screens replace the Capacitor placeholders; PNG icons for home screens, including iOS.
 - Moved component HTML into dedicated external template files and enabled Angular zoneless change detection.

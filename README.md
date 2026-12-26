@@ -4,17 +4,17 @@
 
 Saituno is an open-source, privacy-first instrument tuner. The application is designed to run locally in the browser or as a native Android/iOS app. There is no backend, account system, analytics, advertising or audio upload.
 
-> **Project status (16 November 2026):** Phases 1–6 are implemented and merged. CI, GitHub Pages deployment and Android/iOS native build workflows pass on `main`. Real-device validation, calibrated pitch/latency measurements, manual accessibility review and release signing remain open. These are tracked as Phase 7 in [the project plan](docs/PROJECT_PLAN.md) and [the release checklist](docs/PHASE_6_RELEASE_CHECKLIST.md). Saituno is not yet declared production-release-ready.
+> **Project status (26 December 2026):** All planned MVP features are implemented and tested automatically. Tests on real devices, calibrated pitch/latency measurements, a manual screen-reader review and release signing remain open. They are tracked as Phase 7 in [the project plan](docs/PROJECT_PLAN.md) and [the release checklist](docs/PHASE_6_RELEASE_CHECKLIST.md). Saituno is not yet declared production-release-ready.
 
 ## Technology
 
-- Angular 22.2.6 with standalone components, external HTML templates, Angular Signals and zoneless change detection
-- Ionic 9.0.11
-- Capacitor 8.6.2
+- Angular 22 with standalone components, external HTML templates, Angular Signals and zoneless change detection
+- Ionic 9
+- Capacitor 8
 - TypeScript 6.0.x
 - Angular Service Worker for offline app assets, including the AudioWorklet processor
 - Vitest for unit tests
-- Playwright for browser end-to-end and screenshot-based visual regression tests
+- Playwright for browser end-to-end, visual regression and accessibility (axe) tests
 - GitHub Actions for continuous integration
 
 Node.js 26 LTS is required. The exact framework versions are pinned in `package.json`; `.nvmrc` selects Node 26.
@@ -41,7 +41,9 @@ Useful commands:
 | `npm run build:native:ios` | Build web assets and synchronize Capacitor iOS |
 | `npm run lint` | Check source formatting |
 | `npm test` | Run unit tests with Vitest |
-| `npm run test:e2e` | Run Playwright browser tests |
+| `npm run test:e2e` | Run Playwright browser, accessibility and visual tests |
+| `npm run test:pwa` | Test the `build:pages` output offline |
+| `npm run licenses` | Update the third-party license notices |
 
 ## Native projects
 
@@ -84,9 +86,13 @@ The tuner includes data-driven presets for:
 
 Instrument and tuning selection share the same pitch-detection engine. New presets can be added to `src/app/domain/tuner/tuning-catalog.ts` without changing the audio processor.
 
-## Audio prototype
+## Settings
 
-The microphone is accessed only after the user presses the start button. Audio is processed locally with Web Audio API, AudioWorklet and YIN pitch estimation. The prototype reports the nearest note, octave, frequency and cents relative to A4 = 440 Hz. It currently targets approximately 25–1,500 Hz, including the low B string of a six-string bass.
+Reference pitch A4 (415–466 Hz), appearance (system, light, dark) and language (system, German, English) are stored on the device only.
+
+## Audio engine
+
+The microphone is accessed only after the user presses the start button. Audio is processed locally with Web Audio API, AudioWorklet and YIN pitch estimation. It targets approximately 25–1,500 Hz, including the low B string of a six-string bass.
 
 No microphone audio is recorded, stored or transmitted. See [docs/audio-engine.md](docs/audio-engine.md) for the processing pipeline and known limitations, and [docs/PHASE_2_TEST_MATRIX.md](docs/PHASE_2_TEST_MATRIX.md) for the outstanding real-device validation.
 
@@ -103,6 +109,10 @@ No microphone audio is recorded, stored or transmitted. See [docs/audio-engine.m
 
 See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) for the product scope, architecture, phases and acceptance criteria. User-visible changes are tracked in [CHANGELOG.md](CHANGELOG.md).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Notices of bundled packages are in [public/third-party-licenses.txt](public/third-party-licenses.txt).
