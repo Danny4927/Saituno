@@ -25,8 +25,8 @@ This checklist separates automated repository checks from manual platform accept
 - [ ] Production web build passes with the GitHub Pages base path (Pages workflow).
 - [ ] Native web build and Capacitor sync complete (native workflow).
 - [ ] Dependency audit is reviewed; any accepted finding has a documented reason and owner.
-- [ ] PWA manifest, SVG app icon, service-worker cache and offline shell are checked in the production deployment.
-- [ ] Keyboard navigation and automated accessibility checks have no unresolved critical violations.
+- [ ] PWA manifest, SVG app icon, service-worker cache and offline shell are checked in the production deployment. (The production build is tested offline in CI; the live site is still to be checked.)
+- [x] Keyboard navigation and automated accessibility checks have no unresolved violations (axe, both themes, website and app).
 
 ## 3. Manual device acceptance
 
@@ -55,12 +55,12 @@ Use a signal generator or calibrated reference. A phone speaker alone is not a s
 
 - [x] Primary tuner controls have keyboard focus and visible focus styling (automated browser coverage).
 - [x] Instrument, tuning and string controls have programmatic labels (automated browser coverage).
-- [ ] Tuner state is not communicated by color alone.
+- [x] Tuner state is not communicated by color alone (status text, sign and needle; automated).
 - [x] High-frequency cent readout removed from live announcements; categorical tuner status remains announced. Manual screen-reader review remains open.
-- [ ] Contrast meets the selected WCAG target in light and dark themes.
-- [ ] Reduced-motion preference is respected.
-- [ ] Layout is checked at narrow mobile, tablet and desktop viewports.
-- [ ] Permission denied, no microphone, no signal, paused and error states explain the next action.
+- [x] Text contrast meets WCAG 2.2 AA in light and dark themes (automated).
+- [x] Reduced-motion preference is respected (automated).
+- [x] Layout is checked at narrow mobile, tablet and desktop viewports (visual baselines).
+- [x] Permission denied, no microphone, no signal, paused and error states explain the next action.
 
 ## 5. Native release readiness
 
@@ -76,7 +76,7 @@ Use a signal generator or calibrated reference. A phone speaker alone is not a s
 ## 6. Open-source and release hygiene
 
 - [x] README reflects the current implementation, build commands, release process and known limitations.
-- [ ] MIT license and third-party notices are present and reviewed.
+- [ ] MIT license and third-party notices are reviewed. (Both are present and shown in the app settings.)
 - [ ] Changelog and release notes list user-visible changes and known limitations.
 - [ ] Version tag, app version and release asset names match.
 - [x] Release workflow is tag-only and uses `contents: write`; signing secrets are required before publishing.

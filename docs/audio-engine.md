@@ -60,7 +60,7 @@ The service exposes readonly Signals for status, the latest pitch measurement an
 - cents: `100 * (exact MIDI note - nearest MIDI note)`
 - target frequency: `440 * 2 ** ((nearest MIDI note - 69) / 12)`
 
-The reference frequency is a function parameter and can later be connected to the settings feature.
+The reference frequency comes from the settings (415–466 Hz, default 440 Hz). String targets use the same value.
 
 ## Test coverage
 
@@ -71,9 +71,11 @@ Vitest covers:
 - a stronger second harmonic than fundamental;
 - deterministic low-level background noise;
 - silence, low RMS, invalid sample rates and short buffers;
+- every string of every preset with synthetic plucks: fresh, decaying, noisy, detuned and with a weak fundamental (error below 1 cent);
+- the worklet processor itself: time to the first reading and update rate;
 - note naming, octave, target frequency, cents and custom reference frequency.
 
-Playwright verifies the deterministic idle UI and its screenshot baseline. Browser E2E tests do not request a real microphone; real microphone validation is a manual/device test.
+Playwright feeds a 440 Hz recording or a browser-generated tone through the real audio graph. Visual and accessibility tests replace the worklet with chosen pitches. Real microphone validation is a manual/device test.
 
 ## Known limitations / next validation
 

@@ -3,7 +3,7 @@
 **Produkt:** Saituno  
 **Untertitel:** Open Source Instrument Tuner  
 **Zielplattformen:** Web, Android und iOS  
-**Projektstatus (16.11.2026):** Phasen 1–6 implementiert und gemerged; automatisierte Web-/Native-Builds erfolgreich. Geräte-, Kalibrierungs- und öffentliche Release-Abnahme sind als Phase 7 offen.
+**Projektstatus (26.12.2026):** Phasen 1–6 sowie die restlichen MVP-Funktionen (Kammerton, Light Mode, Englisch) implementiert. Geräte-, Kalibrierungs- und öffentliche Release-Abnahme sind als Phase 7 offen.
 
 ---
 
@@ -275,45 +275,7 @@ AudioWorklet und Web Audio API müssen in den unterstützten Browser- und WebVie
 
 Für den MVP genügt ein einzelnes Angular-Projekt; ein Monorepo ist zunächst nicht erforderlich.
 
-```text
-saituno/
-├── src/
-│   ├── app/
-│   │   ├── core/
-│   │   │   ├── audio/
-│   │   │   │   ├── audio.service.ts
-│   │   │   │   ├── audio-permission.service.ts
-│   │   │   │   └── audio-worklet-loader.ts
-│   │   │   └── storage/
-│   │   │       └── settings-storage.service.ts
-│   │   ├── domain/
-│   │   │   ├── models/
-│   │   │   ├── instruments/
-│   │   │   ├── tunings/
-│   │   │   ├── notes/
-│   │   │   └── calculations/
-│   │   ├── features/
-│   │   │   ├── tuner/
-│   │   │   ├── instruments/
-│   │   │   └── settings/
-│   │   ├── shared/
-│   │   │   └── components/
-│   │   └── app.routes.ts
-│   ├── assets/
-│   │   ├── instruments/
-│   │   └── i18n/
-│   ├── worklets/
-│   │   └── tuner-processor.ts
-│   └── styles/
-├── android/
-├── ios/
-├── e2e/
-├── public/
-├── capacitor.config.ts
-├── angular.json
-├── package.json
-└── README.md
-```
+Die aktuelle Struktur und ihre Regeln stehen in [architecture.md](architecture.md).
 
 Architekturregeln:
 
@@ -545,8 +507,9 @@ docs/
   PROJECT_PLAN.md
   architecture.md
   audio-engine.md
-  development.md
 ```
+
+Alle Dateien sind vorhanden. Die Entwicklungsanleitung steht in `CONTRIBUTING.md` statt in einer eigenen `development.md`.
 
 ### CI/CD
 
@@ -582,24 +545,24 @@ Die Audio-Engine und ihre Plattformkompatibilität sind das größte technische 
 
 ## 16. Definition of Done für den MVP
 
-- [ ] Web-App kann produktiv gebaut und bereitgestellt werden.
-- [ ] Android- und iOS-Apps können gebaut und installiert werden.
-- [ ] Gitarre, Ukulele und Bass sind auswählbar.
-- [ ] Alle definierten MVP-Stimmungen sind verfügbar.
-- [ ] Einzelne Saiten können automatisch erkannt werden.
-- [ ] Eine Saite kann manuell ausgewählt werden.
-- [ ] Frequenz, Note und Cent-Abweichung werden angezeigt.
+- [x] Web-App kann produktiv gebaut und bereitgestellt werden.
+- [ ] Android- und iOS-Apps können gebaut und installiert werden. (Builds laufen in CI; Installation auf Geräten offen.)
+- [x] Gitarre, Ukulele und Bass sind auswählbar.
+- [x] Alle definierten MVP-Stimmungen sind verfügbar.
+- [x] Einzelne Saiten können automatisch erkannt werden.
+- [x] Eine Saite kann manuell ausgewählt werden.
+- [x] Frequenz, Note und Cent-Abweichung werden angezeigt.
 - [ ] Audio-Engine wurde auf allen drei Plattformen getestet.
 - [ ] Messziele wurden anhand dokumentierter Tests bewertet.
-- [ ] Kernfunktion funktioniert offline.
-- [ ] Einstellungen werden lokal gespeichert.
-- [ ] Audiodaten werden weder übertragen noch gespeichert.
-- [ ] Unit- und E2E-Tests sind erfolgreich.
-- [ ] Angular Signals werden gemäß den Konventionen verwendet.
-- [ ] Playwright enthält funktionale E2E-Tests und verpflichtende Visual Regression Tests.
-- [ ] Referenz-Screenshots sind versioniert und werden in CI verglichen.
-- [ ] Änderungen an visuellen Baselines werden im Pull Request geprüft.
-- [ ] Open-Source-Repository ist dokumentiert und lizenziert.
+- [x] Kernfunktion funktioniert offline. (Automatisiert in Chromium; physische Geräte siehe Phase 7.)
+- [x] Einstellungen werden lokal gespeichert.
+- [x] Audiodaten werden weder übertragen noch gespeichert.
+- [x] Unit- und E2E-Tests sind erfolgreich.
+- [x] Angular Signals werden gemäß den Konventionen verwendet.
+- [x] Playwright enthält funktionale E2E-Tests und verpflichtende Visual Regression Tests.
+- [x] Referenz-Screenshots sind versioniert und werden in CI verglichen.
+- [x] Änderungen an visuellen Baselines werden im Pull Request geprüft.
+- [x] Open-Source-Repository ist dokumentiert und lizenziert.
 - [ ] Marken-, Domain- und Store-Verfügbarkeit des Namens wurden vor öffentlichem Release separat geprüft.
 
 ## 17. Produktname
@@ -615,8 +578,7 @@ Der Name ist eine Produktentscheidung für die Entwicklung, keine bestätigte ma
 
 ## 18. Nächster Umsetzungsschritt
 
-Phasen 1–5 sind gemerged. Als Nächstes folgt Phase 6 mit Release-Vorbereitung, Accessibility-Abnahme, Release-Automatisierung und plattformbezogenen Checklisten. Die Implementierung in Phase 5 ist vorhanden; physische Android-/iOS-Tests, Browsermessungen mit kalibrierter Referenz sowie Audio-Genauigkeit und Latenz bleiben offen und dürfen nicht als automatisiert abgenommen gelten.
-
+Alle Aufgaben, die ohne Geräte und Zugangsdaten möglich sind, sind umgesetzt (Abschnitt 29). Als Nächstes folgen die Gerätetests und der interne Release Candidate aus Phase 7 (Abschnitt 28).
 
 ---
 
@@ -738,14 +700,14 @@ Die Workflows sollen gemeinsame Schritte nach Möglichkeit in wiederverwendbaren
 
 Zusätzlich zu den bisherigen MVP-Abnahmekriterien gilt:
 
-- [ ] Angular-Produktionsbuild wird automatisiert über GitHub Actions erstellt.
-- [ ] Web-App ist über GitHub Pages öffentlich erreichbar.
-- [ ] Angular Base-Href, Routing, Assets, PWA-Manifest und Service Worker funktionieren unter dem GitHub-Pages-Unterpfad.
-- [ ] Pull Requests veröffentlichen keine ungeprüften Änderungen auf GitHub Pages.
-- [ ] Ein versionierter Git-Tag kann einen GitHub Release auslösen.
+- [x] Angular-Produktionsbuild wird automatisiert über GitHub Actions erstellt.
+- [x] Web-App ist über GitHub Pages öffentlich erreichbar.
+- [x] Angular Base-Href, Routing, Assets, PWA-Manifest und Service Worker funktionieren unter dem GitHub-Pages-Unterpfad.
+- [x] Pull Requests veröffentlichen keine ungeprüften Änderungen auf GitHub Pages.
+- [x] Ein versionierter Git-Tag kann einen GitHub Release auslösen.
 - [ ] Der Release enthält eine signierte, installierbare Android-APK.
-- [ ] APK-Signierung erfolgt mit geschützten GitHub Actions Secrets.
-- [ ] Keystore und Passwörter sind nicht im Repository enthalten.
+- [ ] APK-Signierung erfolgt mit geschützten GitHub Actions Secrets. (Workflow vorhanden, Secrets fehlen noch.)
+- [x] Keystore und Passwörter sind nicht im Repository enthalten.
 - [ ] SHA-256-Prüfsumme der APK wird veröffentlicht.
 - [ ] APK wurde vor Veröffentlichung auf einem Android-Gerät installiert und gestartet.
 
@@ -934,9 +896,9 @@ Phase 7 schließt die Lücke zwischen erfolgreicher Repository-CI und einer bela
 ### 7.2 Accessibility und Release-Hygiene
 
 - [ ] Tastaturbedienung und Screenreader manuell in mindestens einem Desktop- und einem mobilen Kontext prüfen.
-- [ ] Kontrast in Light/Dark Mode gegen WCAG 2.2 AA überprüfen; Status darf nicht nur über Farbe erkennbar sein.
-- [ ] Reduced Motion und alle Berechtigungs-/Fehlerzustände manuell prüfen.
-- [ ] MIT-Lizenz und Drittanbieter-Lizenzhinweise vollständig reviewen.
+- [x] Kontrast in Light/Dark Mode gegen WCAG 2.2 AA überprüfen; Status darf nicht nur über Farbe erkennbar sein. (Automatisiert mit axe und `theme-contrast.spec.ts`.)
+- [ ] Reduced Motion und alle Berechtigungs-/Fehlerzustände manuell prüfen. (Reduced Motion, verweigertes Mikrofon und schwaches Signal sind automatisiert geprüft.)
+- [ ] MIT-Lizenz und Drittanbieter-Lizenzhinweise vollständig reviewen. (Hinweise werden erzeugt und in der App angezeigt; das Review ist offen.)
 - [ ] Marken-, Domain- und Store-Namen separat prüfen; keine rechtliche Freigabe aus dem Projektnamen ableiten.
 
 ### 7.3 Internal Release Candidate
@@ -950,3 +912,21 @@ Phase 7 schließt die Lücke zwischen erfolgreicher Repository-CI und einer bela
 - [ ] Release Notes mit bestätigten Plattformen und bekannten Einschränkungen veröffentlichen.
 
 **Abnahmekriterium:** Zunächst interner/beta Release Candidate. Öffentliche Freigabe erst, wenn alle verpflichtenden Geräte-, Audio-, Accessibility-, Lizenz- und Signierungs-Gates nachgewiesen sind.
+
+---
+
+## 29. Umsetzungsstand MVP-Lücken und Qualität (26.12.2026)
+
+Diese Punkte gehörten bereits zum MVP (Abschnitte 5, 7, 11 und 14) und wurden vor den Gerätetests nachgeholt:
+
+- Kammerton A4 von 415 bis 466 Hz einstellbar, Standard 440 Hz.
+- Dark Mode, Light Mode oder Systemeinstellung.
+- Deutsch, Englisch oder Systemsprache, einschließlich der Mikrofonabfrage unter iOS.
+- Drittanbieter-Lizenzen in der App und Prüfung der Datei in CI.
+- Visuelle Baselines für Website und App in allen Zuständen aus Abschnitt 11.
+- axe-Prüfung aller Hauptzustände in beiden Themes.
+- Offline-Test des Produktionsbuilds unter dem GitHub-Pages-Pfad.
+- Synthetische Genauigkeitstests für jede Saite aller Stimmungen: Fehler unter 1 Cent. Das ersetzt keine Messung mit echten Instrumenten.
+- Das Mikrofon bleibt aus, wenn die App während der Berechtigungsabfrage in den Hintergrund wechselt.
+
+Bewusst zurückgestellt: Capacitor 9 (native Migration, erst nach den ersten Gerätetests) und TypeScript 7 (von Angular 22 nicht unterstützt).
