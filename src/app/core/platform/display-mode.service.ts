@@ -15,14 +15,16 @@ export class DisplayModeService {
   }
 
   private update(matchesAppWindow: boolean): void {
+    const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
     const isApp = isInstalledApp({
       isNativePlatform: Capacitor.isNativePlatform(),
       matchesAppWindow,
-      iosStandalone: (navigator as Navigator & { standalone?: boolean }).standalone === true
+      iosStandalone
     });
     // Never switch back: an app window put into fullscreen no longer reports "standalone".
     if (!isApp) return;
     this._isApp.set(true);
     document.documentElement.classList.add('app-mode');
+    document.documentElement.classList.toggle('ios-standalone', iosStandalone);
   }
 }

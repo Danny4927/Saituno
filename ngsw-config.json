@@ -7,11 +7,12 @@
       "installMode": "prefetch",
       "resources": {
         "files": [
-          "/favicon.ico",
+          "/favicon.svg",
           "/index.html",
           "/*.css",
           "/*.js",
           "/manifest.webmanifest",
+          "/third-party-licenses.txt",
           "/icons/**",
           "/worklets/**"
         ]

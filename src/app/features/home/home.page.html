@@ -1,66 +1,64 @@
 <ion-content [fullscreen]="true">
-  <main class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="Saituno Startseite">
-        <span class="brand-mark" aria-hidden="true">S</span><span>Saituno</span>
+  <div class="app-shell">
+    <div class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">S</span
+        ><span>Saituno<span class="visually-hidden"> {{ t().home }}</span></span>
       </a>
-      <span class="privacy-label"><span class="privacy-dot"></span> LOKAL & PRIVAT</span>
-    </header>
+      <span class="privacy-label"><span class="privacy-dot"></span> {{ t().privacyLabel }}</span>
+    </div>
     <section class="tuner-layout" aria-labelledby="page-title">
       <div class="intro">
-        <p class="eyebrow">DEIN INSTRUMENT. DEIN SOUND.</p>
-        <h1 id="page-title">Stimm dein<br /><span>Instrument.</span></h1>
-        <p class="intro-copy">
-          Präzise Rückmeldung in Echtzeit. Schlage eine Saite einzeln an und stimme sie ganz
-          entspannt.
-        </p>
+        <p class="eyebrow">{{ t().eyebrow }}</p>
+        <h1 id="page-title">{{ t().headlineStart }}<br /><span>{{ t().headlineEnd }}</span></h1>
+        <p class="intro-copy">{{ t().intro }}</p>
       </div>
       <section class="tuner-card" aria-labelledby="tuner-heading" data-testid="tuner-panel">
         <div class="card-header">
           <div>
-            <p class="card-kicker">INSTRUMENT</p>
+            <p class="card-kicker">{{ t().instrument }}</p>
             <h2 id="tuner-heading">
-              {{ activeInstrument().name }}
-              <span class="tuning-name">· {{ activeTuning().name }}</span>
+              {{ instrumentName(activeInstrument()) }}
+              <span class="tuning-name">· {{ tuningName(activeTuning()) }}</span>
             </h2>
           </div>
           <span class="live-indicator" [class.is-live]="isListening()">
-            <span></span>{{ isListening() ? 'LIVE' : 'BEREIT' }}
+            <span></span>{{ isListening() ? t().live : t().ready }}
           </span>
         </div>
 
         <div class="configuration-row">
           <label class="configuration-field">
-            <span>Instrument</span>
+            <span>{{ t().instrument }}</span>
             <select
-              aria-label="Instrument auswählen"
+              [attr.aria-label]="t().chooseInstrument"
               data-testid="instrument-select"
               (change)="selectInstrument($event)"
             >
               @for (instrument of instruments; track instrument.id) {
               <option [value]="instrument.id" [selected]="instrument.id === selectedInstrumentId()">
-                {{ instrument.name }}
+                {{ instrumentName(instrument) }}
               </option>
               }
             </select>
           </label>
           <label class="configuration-field">
-            <span>Stimmung</span>
+            <span>{{ t().tuning }}</span>
             <select
-              aria-label="Stimmung auswählen"
+              [attr.aria-label]="t().chooseTuning"
               data-testid="tuning-select"
               (change)="selectTuning($event)"
             >
               @for (tuning of availableTunings(); track tuning.id) {
               <option [value]="tuning.id" [selected]="tuning.id === selectedTuningId()">
-                {{ tuning.name }}
+                {{ tuningName(tuning) }}
               </option>
               }
             </select>
           </label>
         </div>
 
-        <div class="mode-row" aria-label="Saitenauswahl">
+        <div class="mode-row" role="group" [attr.aria-label]="t().stringSelection">
           <button
             type="button"
             class="mode-button"
@@ -69,7 +67,7 @@
             (click)="setMode('auto')"
             data-testid="auto-mode"
           >
-            AUTO
+            {{ t().autoShort }}
           </button>
           <button
             type="button"
@@ -79,15 +77,14 @@
             (click)="setMode('manual')"
             data-testid="manual-mode"
           >
-            MANUELL
+            {{ t().manual }}
           </button>
           <span class="mode-hint"
-            >{{ selectionMode() === 'auto' ? 'Saite wird automatisch erkannt' : 'Saite manuell
-            auswählen' }}</span
+            >{{ selectionMode() === 'auto' ? t().autoHint : t().manualHint }}</span
           >
         </div>
 
-        <div class="string-picker" role="group" aria-label="Saite auswählen">
+        <div class="string-picker" role="group" [attr.aria-label]="t().chooseString">
           @for (string of strings(); track string.id + string.label) {
           <button
             type="button"
@@ -97,10 +94,10 @@
                 selectionMode() === 'manual' && manualStringId() === string.id
               "
             [attr.aria-pressed]="activeString()?.id === string.id"
-            [attr.aria-label]="'Saite ' + string.label + ', ' + string.note + string.octave"
             (click)="selectString(string.id)"
             [attr.data-testid]="'string-' + string.id"
           >
+            <span class="visually-hidden">{{ t().string }}</span>
             <span class="string-number">{{ string.label }}</span>
             <strong>{{ string.note }}</strong>
             <small>{{ string.octave }}</small>
@@ -123,7 +120,7 @@
             }
           </div>
           <p class="frequency-value">
-            {{ measurement() ? measurement()!.frequency.toFixed(1) + ' Hz' : 'Warte auf Signal' }}
+            {{ measurement() ? measurement()!.frequency.toFixed(1) + ' Hz' : t().waitingForSignal }}
           </p>
           <div class="tuning-meter" role="img" [attr.aria-label]="meterDescription()">
             <div class="meter-track">
@@ -141,24 +138,20 @@
             </div>
             <div class="meter-labels">
               <span>−50</span><span>−25</span><strong>0</strong><span>+25</span
-              ><span>+50 Cent</span>
+              ><span>+50 {{ t().cents }}</span>
             </div>
           </div>
           <div class="cent-result">
-            @if (deviationCents() !== null) {
-            <strong
-              >{{ deviationCents()! > 0 ? '+' : '' }}{{ deviationCents()!.toFixed(0) }}</strong
-            >
-            <span>Cent</span>
-            } @else {
-            <strong>—</strong><span>Cent</span>
-            }
+            <strong>{{ deviationLabel() ?? '—' }}</strong>
+            <span>{{ t().cents }}</span>
           </div>
           <p class="status-text" role="status" aria-live="polite" data-testid="tuner-status">
             {{ statusMessage() }}
           </p>
           @if (activeString()) {
-          <p class="target-frequency">Soll {{ activeString()!.frequency.toFixed(2) }} Hz</p>
+          <p class="target-frequency">
+            {{ t().target }} {{ activeString()!.frequency.toFixed(2) }} Hz
+          </p>
           }
         </div>
 
@@ -170,17 +163,22 @@
             [disabled]="status() === 'requesting'"
             (click)="toggleAudio()"
           >
-            @if (status() === 'requesting') { Mikrofon wird gestartet … } @else if (isListening()) {
-            <span class="stop-icon">■</span> Stimmgerät stoppen } @else if (status() === 'paused' ||
-            status() === 'suspended') { <span class="mic-icon">◉</span> Mikrofon erneut aktivieren }
-            @else { <span class="mic-icon">◉</span> Mikrofon aktivieren }
+            @if (status() !== 'requesting') {
+            <span aria-hidden="true">{{ isListening() ? '■' : '◉' }}</span>
+            } {{ toggleLabel() }}
           </button>
-          <p>Dein Audio bleibt auf diesem Gerät. Keine Aufnahme, kein Upload.</p>
+          <p>{{ t().privacyLong }}</p>
         </div>
+
+        <details class="settings" data-testid="settings">
+          <summary>
+            <span>{{ t().settings }}</span>
+            <span class="settings-summary">A4 = {{ referenceFrequency() }} Hz</span>
+          </summary>
+          <app-settings-panel />
+        </details>
       </section>
     </section>
-    <footer class="footer">
-      <span>SAITUNO · OPEN SOURCE</span><span>© {{ currentYear }}</span>
-    </footer>
-  </main>
+    <div class="footer"><span>SAITUNO · OPEN SOURCE</span><span>© {{ currentYear }}</span></div>
+  </div>
 </ion-content>
