@@ -40,11 +40,14 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
+      - name: Check third-party license notices
+        run: npm run licenses:check
+
       - name: Run unit tests
         run: npm test
 
-      - name: Build production web app
-        run: npm run build:production
+      - name: Build production web app for GitHub Pages
+        run: npm run build:pages
 
       - name: Install Playwright browsers and dependencies
         run: npx playwright install --with-deps chromium firefox
@@ -55,14 +58,37 @@ jobs:
           sudo apt-get install -y pulseaudio
           pulseaudio --start --exit-idle-time=-1
 
-      - name: Initialize or verify Playwright visual baseline
+      - name: Test the production build offline
+        run: npm run test:pwa -- --trace off
+
+      # Baselines must come from this runner image. To renew them, commit an empty
+      # e2e/UPDATE_VISUAL_BASELINES file; see CONTRIBUTING.md.
+      - name: Render new visual baselines on request
+        if: hashFiles('e2e/UPDATE_VISUAL_BASELINES') != ''
+        run: npx playwright test visual --project=chromium --update-snapshots=all
+
+      - name: Upload new visual baselines
+        if: hashFiles('e2e/UPDATE_VISUAL_BASELINES') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: visual-baselines
+          path: e2e/visual.spec.ts-snapshots
+          if-no-files-found: error
+
+      - name: Run browser, accessibility and visual tests
+        run: npm run test:e2e
+
+      - name: Reject unreviewed visual baselines
+        if: hashFiles('e2e/UPDATE_VISUAL_BASELINES') != ''
         run: |
-          SNAPSHOT_DIR="e2e/app.spec.ts-snapshots"
-          SNAPSHOT_FILE="$SNAPSHOT_DIR/saituno-tuner-interface-chromium-linux.png"
-          if [ -f e2e/UPDATE_VISUAL_BASELINES ]; then
-            npm run test:e2e -- --update-snapshots
-            rm e2e/UPDATE_VISUAL_BASELINES
-          elif [ ! -f "$SNAPSHOT_FILE" ]; then
-            npm run test:e2e -- --update-snapshots
-          fi
-          npm run test:e2e
+          echo "Review the visual-baselines artifact, commit it and delete e2e/UPDATE_VISUAL_BASELINES."
+          exit 1
+
+      - name: Upload failed test results
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('renders the Saituno tuner and visual baseline', async ({ page }, testInfo) => {
+test('renders the Saituno tuner', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Saituno/);
   const brandLink = page.getByRole('link', { name: 'Saituno Startseite' });
@@ -16,9 +16,6 @@ test('renders the Saituno tuner and visual baseline', async ({ page }, testInfo)
   await expect(page.getByTestId('instrument-select')).toHaveValue('guitar');
   await expect(page.getByTestId('tuning-select')).toHaveValue('guitar-standard');
   await expect(page.getByTestId('string-E2')).toBeVisible();
-  if (testInfo.project.name === 'chromium') {
-    await expect(page).toHaveScreenshot('saituno-tuner-interface.png', { animations: 'disabled' });
-  }
 });
 
 test('allows switching between automatic and manual string selection', async ({ page }) => {
@@ -95,7 +92,10 @@ test('persists instrument, tuning and string selection after reload', async ({ p
         instrumentId: 'bass',
         tuningId: 'bass-5-standard',
         selectionMode: 'manual',
-        manualStringId: 'B0'
+        manualStringId: 'B0',
+        referenceFrequency: 440,
+        theme: 'system',
+        language: 'system'
       })
     );
 
@@ -108,7 +108,10 @@ test('persists instrument, tuning and string selection after reload', async ({ p
         instrumentId: 'bass',
         tuningId: 'bass-5-standard',
         selectionMode: 'manual',
-        manualStringId: 'B0'
+        manualStringId: 'B0',
+        referenceFrequency: 440,
+        theme: 'system',
+        language: 'system'
       })
     );
   await expect(page.getByTestId('instrument-select')).toHaveValue('bass');
