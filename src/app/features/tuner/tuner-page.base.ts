@@ -1,5 +1,6 @@
 import { computed, Directive, inject } from '@angular/core';
 import { AudioService } from '../../core/audio/audio.service';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import {
   centsFromTarget,
@@ -7,6 +8,7 @@ import {
   getInstrument,
   getTuning,
   INSTRUMENTS,
+  midiToFrequency,
   type InstrumentDefinition,
   type TuningPreset,
   type TuningString
@@ -17,6 +19,8 @@ import {
 export abstract class TunerPageBase {
   private readonly audio = inject(AudioService);
   private readonly settings = inject(SettingsService);
+  /** Interface texts in the active language. */
+  readonly t = inject(I18nService).messages;
   readonly instruments = INSTRUMENTS;
   readonly meterTicks = Array.from({ length: 21 }, (_, index) => (index - 10) * 5);
   readonly status = this.audio.status;
@@ -35,7 +39,13 @@ export abstract class TunerPageBase {
     () =>
       getTuning(this.selectedInstrumentId(), this.selectedTuningId()) ?? this.availableTunings()[0]!
   );
-  readonly strings = computed(() => this.activeTuning().strings);
+  readonly referenceFrequency = computed(() => this.settings.settings().referenceFrequency);
+  readonly strings = computed<readonly TuningString[]>(() =>
+    this.activeTuning().strings.map((string) => ({
+      ...string,
+      frequency: midiToFrequency(string.midi, this.referenceFrequency())
+    }))
+  );
   readonly automaticString = computed(() => {
     const measurement = this.measurement();
     return measurement ? closestString(measurement.frequency, this.strings()) : null;
@@ -57,50 +67,61 @@ export abstract class TunerPageBase {
     if (Math.abs(cents) <= 3) return 'tuned';
     return cents < 0 ? 'flat' : 'sharp';
   });
+  /** Rounded deviation with sign, e.g. "+4"; never "+0" or "-0". */
+  readonly deviationLabel = computed(() => {
+    const cents = this.deviationCents();
+    if (cents === null) return null;
+    const rounded = Math.round(cents);
+    if (rounded === 0) return '0';
+    return rounded > 0 ? `+${rounded}` : `−${-rounded}`;
+  });
   readonly isInTune = computed(() => this.tuningStatus() === 'tuned');
   readonly isListening = computed(() => this.status() === 'listening');
   readonly needlePosition = computed(
     () => 50 + Math.max(-50, Math.min(50, this.deviationCents() ?? 0))
   );
   readonly readoutLabel = computed(() => {
-    if (!this.isListening()) return 'STIMMGERÄT';
-    if (!this.measurement()) return 'HÖRE ZU';
-    return this.selectionMode() === 'auto' ? 'ERKANNTE SAITE' : 'AUSGEWÄHLTE SAITE';
+    const t = this.t();
+    if (!this.isListening()) return t.readoutIdle;
+    if (!this.measurement()) return t.readoutListening;
+    return this.selectionMode() === 'auto' ? t.readoutDetected : t.readoutSelected;
   });
   readonly statusMessage = computed(() => {
-    if (this.status() === 'requesting') return 'Bitte erlaube den Mikrofonzugriff.';
-    if (this.status() === 'unsupported')
-      return 'Dieses Gerät unterstützt die benötigte Audiofunktion nicht.';
-    if (this.status() === 'suspended' || this.status() === 'paused')
-      return this.audio.errorMessage() ?? 'Die Audioverarbeitung wurde pausiert.';
-    if (
-      this.status() === 'permission-denied' ||
-      this.status() === 'no-input' ||
-      this.status() === 'error'
-    ) {
-      return this.audio.errorMessage() ?? 'Audio konnte nicht gestartet werden.';
-    }
-    if (!this.isListening()) return 'Aktiviere das Mikrofon, um mit dem Stimmen zu beginnen.';
+    const t = this.t();
+    if (this.status() === 'requesting') return t.statusRequesting;
+    const errorKey = this.audio.errorKey();
+    if (errorKey) return t.audioErrors[errorKey];
+    if (!this.isListening()) return t.statusIdle;
     if (!this.measurement()) {
-      return this.inputLevel() < 0.004
-        ? 'Mikrofon aktiv, aber es kommt kaum Audiosignal an. Prüfe den Mikrofonpegel und die Eingangsquelle.'
-        : 'Audiosignal erkannt, aber keine eindeutige Tonhöhe. Spiele eine einzelne Saite sauber an.';
+      return this.inputLevel() < 0.004 ? t.statusNoSignal : t.statusNoPitch;
     }
-    if (!this.activeString()) return 'Keine passende Saite erkannt.';
-    if (this.tuningStatus() === 'tuned') return 'Perfekt – die Saite ist gestimmt.';
-    return this.tuningStatus() === 'flat'
-      ? 'Zu tief – stimme die Saite etwas höher.'
-      : 'Zu hoch – stimme die Saite etwas tiefer.';
+    if (!this.activeString()) return t.statusNoString;
+    if (this.tuningStatus() === 'tuned') return t.statusTuned;
+    return this.tuningStatus() === 'flat' ? t.statusFlat : t.statusSharp;
   });
   readonly meterDescription = computed(() => {
+    const t = this.t();
     const cents = this.deviationCents();
-    if (cents === null) return 'Stimmungsanzeige wartet auf ein Tonsignal.';
-    return cents < -3
-      ? `${Math.round(Math.abs(cents))} Cent zu tief`
-      : cents > 3
-        ? `${Math.round(cents)} Cent zu hoch`
-        : 'Saite ist gestimmt.';
+    if (cents === null) return t.meterWaiting;
+    if (cents < -3) return t.meterFlat(Math.round(-cents));
+    return cents > 3 ? t.meterSharp(Math.round(cents)) : t.meterTuned;
   });
+  readonly toggleLabel = computed(() => {
+    const t = this.t();
+    if (this.status() === 'requesting') return t.startingMicrophone;
+    if (this.isListening()) return t.stopTuner;
+    return this.status() === 'paused' || this.status() === 'suspended'
+      ? t.restartMicrophone
+      : t.startMicrophone;
+  });
+
+  instrumentName(instrument: InstrumentDefinition): string {
+    return this.t().instruments[instrument.id] ?? instrument.name;
+  }
+
+  tuningName(tuning: TuningPreset): string {
+    return this.t().tunings[tuning.id] ?? tuning.name;
+  }
 
   chooseInstrument(instrumentId: string): void {
     const instrument = getInstrument(instrumentId);

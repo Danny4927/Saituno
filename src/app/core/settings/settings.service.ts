@@ -8,16 +8,59 @@ export interface AppSettings {
   readonly tuningId: string;
   readonly selectionMode: 'auto' | 'manual';
   readonly manualStringId: string | null;
+  /** Reference pitch A4 in Hz. */
+  readonly referenceFrequency: number;
+  readonly theme: 'system' | 'light' | 'dark';
+  readonly language: 'system' | 'de' | 'en';
 }
 
 const STORAGE_KEY = 'saituno.settings.v1';
+
+export const DEFAULT_REFERENCE_FREQUENCY = 440;
+export const MIN_REFERENCE_FREQUENCY = 415;
+export const MAX_REFERENCE_FREQUENCY = 466;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   instrumentId: 'guitar',
   tuningId: 'guitar-standard',
   selectionMode: 'auto',
-  manualStringId: 'E2'
+  manualStringId: 'E2',
+  referenceFrequency: DEFAULT_REFERENCE_FREQUENCY,
+  theme: 'system',
+  language: 'system'
 };
+
+/** Rounds to 0.1 Hz and limits to the supported range; invalid input becomes 440 Hz. */
+export function normalizeReferenceFrequency(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_REFERENCE_FREQUENCY;
+  const rounded = Math.round(value * 10) / 10;
+  return Math.min(MAX_REFERENCE_FREQUENCY, Math.max(MIN_REFERENCE_FREQUENCY, rounded));
+}
+
+/**
+ * Validates every field on its own, so one outdated value does not discard the
+ * others and settings saved by earlier versions keep working.
+ */
+function validate(candidate: Partial<AppSettings>): AppSettings {
+  const savedInstrument = getInstrument(candidate.instrumentId ?? '');
+  const savedTuning = savedInstrument && getTuning(savedInstrument.id, candidate.tuningId ?? '');
+  const base = savedTuning ? candidate : DEFAULT_SETTINGS;
+  const tuning =
+    savedTuning ?? getTuning(DEFAULT_SETTINGS.instrumentId, DEFAULT_SETTINGS.tuningId)!;
+
+  return {
+    instrumentId: base.instrumentId!,
+    tuningId: tuning.id,
+    selectionMode: base.selectionMode === 'manual' ? 'manual' : 'auto',
+    manualStringId: tuning.strings.some((string) => string.id === base.manualStringId)
+      ? base.manualStringId!
+      : (tuning.strings[0]?.id ?? null),
+    referenceFrequency: normalizeReferenceFrequency(candidate.referenceFrequency),
+    theme: candidate.theme === 'light' || candidate.theme === 'dark' ? candidate.theme : 'system',
+    language:
+      candidate.language === 'de' || candidate.language === 'en' ? candidate.language : 'system'
+  };
+}
 
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
@@ -61,32 +104,7 @@ export class SettingsService {
     try {
       const parsed: unknown = JSON.parse(value);
       if (!parsed || typeof parsed !== 'object') return;
-      const candidate = parsed as Partial<AppSettings>;
-      const instrument = getInstrument(candidate.instrumentId ?? '');
-      if (!instrument) {
-        console.info('[settings-debug] invalid instrument');
-        return;
-      }
-
-      const tuning = getTuning(instrument.id, candidate.tuningId ?? '');
-      if (!tuning) {
-        console.info('[settings-debug] invalid tuning', candidate.instrumentId, candidate.tuningId);
-        return;
-      }
-
-      const selectionMode = candidate.selectionMode === 'manual' ? 'manual' : 'auto';
-      const manualStringId =
-        typeof candidate.manualStringId === 'string' &&
-        tuning.strings.some((string) => string.id === candidate.manualStringId)
-          ? candidate.manualStringId
-          : (tuning.strings[0]?.id ?? null);
-
-      this._settings.set({
-        instrumentId: instrument.id,
-        tuningId: tuning.id,
-        selectionMode,
-        manualStringId
-      });
+      this._settings.set(validate(parsed as Partial<AppSettings>));
     } catch {
       // Ignore corrupt values and keep the safe defaults.
       this._settings.set(DEFAULT_SETTINGS);
@@ -94,25 +112,9 @@ export class SettingsService {
   }
 
   async update(partial: Partial<AppSettings>): Promise<void> {
-    const current = this._settings();
-    const next = { ...current, ...partial };
-    const instrument = getInstrument(next.instrumentId);
-    if (!instrument) return;
-
-    const tuning = getTuning(instrument.id, next.tuningId);
-    if (!tuning) return;
-
-    const manualStringId =
-      next.manualStringId && tuning.strings.some((string) => string.id === next.manualStringId)
-        ? next.manualStringId
-        : (tuning.strings[0]?.id ?? null);
-
-    const validated: AppSettings = {
-      instrumentId: instrument.id,
-      tuningId: tuning.id,
-      selectionMode: next.selectionMode === 'manual' ? 'manual' : 'auto',
-      manualStringId
-    };
+    const next = { ...this._settings(), ...partial };
+    if (!getTuning(next.instrumentId, next.tuningId)) return;
+    const validated = validate(next);
 
     this._settings.set(validated);
     try {

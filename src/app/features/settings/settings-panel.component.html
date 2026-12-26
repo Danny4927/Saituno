@@ -1,0 +1,70 @@
+<div class="row" role="group" [attr.aria-label]="t().referencePitch">
+  <span class="label">{{ t().referencePitch }}</span>
+  <div class="stepper">
+    <button
+      type="button"
+      [attr.aria-label]="t().decreaseReference"
+      [disabled]="settings().referenceFrequency <= minReference"
+      (click)="changeReference(-1)"
+      data-testid="reference-decrease"
+    >
+      −
+    </button>
+    <input
+      type="number"
+      inputmode="decimal"
+      step="0.1"
+      [min]="minReference"
+      [max]="maxReference"
+      [value]="settings().referenceFrequency"
+      [attr.aria-label]="t().referencePitchInput"
+      (change)="commitReference($event)"
+      data-testid="reference-input"
+    />
+    <span aria-hidden="true">Hz</span>
+    <button
+      type="button"
+      [attr.aria-label]="t().increaseReference"
+      [disabled]="settings().referenceFrequency >= maxReference"
+      (click)="changeReference(1)"
+      data-testid="reference-increase"
+    >
+      +
+    </button>
+  </div>
+</div>
+@if (!isDefaultReference()) {
+  <button type="button" class="reset" (click)="resetReference()" data-testid="reference-reset">
+    {{ t().resetReference }}
+  </button>
+}
+<label class="row">
+  <span class="label">{{ t().theme }}</span>
+  <select (change)="selectTheme($event)" data-testid="theme-select">
+    <option value="system" [selected]="settings().theme === 'system'">{{ t().themeSystem }}</option>
+    <option value="light" [selected]="settings().theme === 'light'">{{ t().themeLight }}</option>
+    <option value="dark" [selected]="settings().theme === 'dark'">{{ t().themeDark }}</option>
+  </select>
+</label>
+<label class="row">
+  <span class="label">{{ t().language }}</span>
+  <select (change)="selectLanguage($event)" data-testid="language-select">
+    <option value="system" [selected]="settings().language === 'system'">
+      {{ t().languageSystem }}
+    </option>
+    <option value="de" lang="de" [selected]="settings().language === 'de'">Deutsch</option>
+    <option value="en" lang="en" [selected]="settings().language === 'en'">English</option>
+  </select>
+</label>
+<details class="licenses" (toggle)="loadLicenses($event)" data-testid="licenses">
+  <summary>{{ t().licenses }}</summary>
+  @if (licenses() === 'loading') {
+    <p>{{ t().licensesLoading }}</p>
+  } @else if (licenses() === 'failed') {
+    <p role="alert">{{ t().licensesFailed }}</p>
+  } @else if (licenses()) {
+    <pre tabindex="0" role="region" lang="en" [attr.aria-label]="t().licenses">{{
+      licenses()
+    }}</pre>
+  }
+</details>

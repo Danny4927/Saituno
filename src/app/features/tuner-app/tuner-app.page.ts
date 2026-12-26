@@ -5,7 +5,6 @@ import {
   IonIcon,
   IonItem,
   IonLabel,
-  IonList,
   IonModal,
   IonRadio,
   IonRadioGroup,
@@ -14,7 +13,8 @@ import {
   IonToolbar
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { chevronDown, lockClosed, mic, stop } from 'ionicons/icons';
+import { chevronDown, lockClosed, mic, settingsOutline, stop } from 'ionicons/icons';
+import { SettingsPanelComponent } from '../settings/settings-panel.component';
 import { TunerPageBase } from '../tuner/tuner-page.base';
 
 /** Degrees the gauge marker travels per cent of deviation (±50 cents = ±60°). */
@@ -29,19 +29,20 @@ const DEGREES_PER_CENT = 1.2;
     IonIcon,
     IonItem,
     IonLabel,
-    IonList,
     IonModal,
     IonRadio,
     IonRadioGroup,
     IonSegment,
     IonSegmentButton,
-    IonToolbar
+    IonToolbar,
+    SettingsPanelComponent
   ],
   templateUrl: './tuner-app.page.html',
   styleUrl: './tuner-app.page.scss'
 })
 export class TunerAppPage extends TunerPageBase {
   readonly isSheetOpen = signal(false);
+  readonly isSettingsOpen = signal(false);
   readonly gaugeTicks = this.meterTicks.map((cents) => ({
     cents,
     major: cents % 25 === 0,
@@ -50,12 +51,21 @@ export class TunerAppPage extends TunerPageBase {
 
   constructor() {
     super();
-    addIcons({ chevronDown, lockClosed, mic, stop });
+    addIcons({ chevronDown, lockClosed, mic, settingsOutline, stop });
   }
 
   /** Translates the base class' 0–100 % needle position to a gauge angle. */
   markerTransform(): string {
     return `rotate(${(this.needlePosition() - 50) * DEGREES_PER_CENT}deg)`;
+  }
+
+  /**
+   * ion-modal copies aria-label to its dialog element only once, before Angular
+   * has set a translated value, so the name is set each time the sheet opens.
+   */
+  nameDialog(event: Event, name: string): void {
+    const modal = event.target as HTMLElement;
+    modal.shadowRoot?.querySelector('[role="dialog"]')?.setAttribute('aria-label', name);
   }
 
   private rotation(cents: number): string {

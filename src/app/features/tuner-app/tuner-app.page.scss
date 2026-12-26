@@ -1,16 +1,11 @@
-// Ionic moves the open sheet out of this host, so it needs the same tokens.
+// Ionic moves the open sheet out of this host, so both need the mapped tokens.
 :host,
 .selection-sheet {
-  --accent: #c2f279;
-  --surface: #0d1118;
-  --raised: #1b2430;
-  --text: #f4f6f8;
-  --muted: #9aa4b3;
   --tone: var(--muted);
   --ion-background-color: var(--surface);
   --ion-text-color: var(--text);
   --ion-color-primary: var(--accent);
-  --ion-color-primary-contrast: #172014;
+  --ion-color-primary-contrast: var(--on-accent);
   color: var(--text);
 }
 ion-toolbar {
@@ -28,19 +23,13 @@ button:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;
 }
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 .selection-button {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 48px;
+  // Keep clear of the settings button; long tuning names are shortened.
+  max-width: calc(100% - 104px);
   margin: 0 auto;
   padding: 0 16px;
   border: 0;
@@ -53,6 +42,34 @@ button:focus-visible {
   ion-icon {
     color: var(--muted);
   }
+  &:active {
+    background: var(--raised);
+  }
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  ion-icon {
+    flex: none;
+  }
+}
+.settings-button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 24px;
+  transform: translateY(-50%);
+
   &:active {
     background: var(--raised);
   }
@@ -75,10 +92,10 @@ button:focus-visible {
   text-align: center;
 
   &.is-flat {
-    --tone: #75c9ff;
+    --tone: var(--flat);
   }
   &.is-sharp {
-    --tone: #ffbd77;
+    --tone: var(--sharp);
   }
   &.is-tuned {
     --tone: var(--accent);
@@ -97,7 +114,7 @@ button:focus-visible {
 .arc,
 .arc-target {
   fill: none;
-  stroke: #2a3544;
+  stroke: var(--track);
   stroke-width: 5;
   stroke-linecap: round;
 }
@@ -105,7 +122,7 @@ button:focus-visible {
   stroke: var(--accent);
 }
 .tick {
-  stroke: #566274;
+  stroke: var(--tick);
   stroke-width: 1.5;
 
   &.major {
@@ -182,7 +199,7 @@ button:focus-visible {
   margin: 12px 0;
   font-size: 15px;
   line-height: 22px;
-  color: #c4ccd6;
+  color: var(--soft);
 }
 .controls {
   display: flex;
@@ -196,7 +213,7 @@ ion-segment {
 ion-segment-button {
   --color: var(--muted);
   --color-checked: var(--text);
-  --indicator-color: #344154;
+  --indicator-color: var(--indicator);
   min-height: 44px;
   font-size: 15px;
   letter-spacing: 0;
@@ -247,8 +264,8 @@ ion-segment-button {
   min-height: 56px;
   border: 0;
   border-radius: 28px;
-  background: var(--accent);
-  color: #172014;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-size: 17px;
   font-weight: 700;
   transition: transform 100ms ease;
@@ -270,7 +287,7 @@ ion-segment-button {
 
 .selection-sheet {
   --height: auto;
-  --background: #151c27;
+  --background: var(--sheet);
   --border-radius: 24px;
   --max-width: 520px;
 }
@@ -286,12 +303,13 @@ ion-segment-button {
   ion-segment {
     margin-bottom: 24px;
   }
-  ion-list {
+  .tunings {
     margin-bottom: 20px;
-    padding: 0;
     // Same height for two to five tunings, so the sheet does not jump.
     min-height: 260px;
-    background: transparent;
+  }
+  app-settings-panel {
+    margin-bottom: 20px;
   }
   ion-item {
     --background: transparent;
@@ -339,7 +357,7 @@ ion-radio {
   .status {
     margin-bottom: 0;
   }
-  .sheet ion-list {
+  .sheet .tunings {
     min-height: 0;
   }
 }

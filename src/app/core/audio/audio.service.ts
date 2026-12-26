@@ -1,17 +1,24 @@
-import { Injectable, OnDestroy, signal } from '@angular/core';
-import { AudioStatus, PitchMeasurement, WorkletMeasurementMessage } from './audio.models';
+import { inject, Injectable, OnDestroy, signal } from '@angular/core';
+import {
+  AudioErrorKey,
+  AudioStatus,
+  PitchMeasurement,
+  WorkletMeasurementMessage
+} from './audio.models';
+import { SettingsService } from '../settings/settings.service';
 import { frequencyToPitch } from './pitch-math';
 
 @Injectable({ providedIn: 'root' })
 export class AudioService implements OnDestroy {
+  private readonly settings = inject(SettingsService);
   private readonly _status = signal<AudioStatus>('idle');
   private readonly _measurement = signal<PitchMeasurement | null>(null);
-  private readonly _errorMessage = signal<string | null>(null);
+  private readonly _errorKey = signal<AudioErrorKey | null>(null);
   private readonly _inputLevel = signal(0);
 
   readonly status = this._status.asReadonly();
   readonly measurement = this._measurement.asReadonly();
-  readonly errorMessage = this._errorMessage.asReadonly();
+  readonly errorKey = this._errorKey.asReadonly();
   readonly inputLevel = this._inputLevel.asReadonly();
 
   private stream: MediaStream | null = null;
@@ -46,7 +53,7 @@ export class AudioService implements OnDestroy {
         await this.audioContext.resume();
         if (this.audioContext.state === 'running') {
           this._status.set('listening');
-          this._errorMessage.set(null);
+          this._errorKey.set(null);
           return;
         }
       } catch {
@@ -63,7 +70,7 @@ export class AudioService implements OnDestroy {
       typeof AudioWorkletNode === 'undefined'
     ) {
       this._status.set('unsupported');
-      this._errorMessage.set('Dieses Gerät unterstützt die benötigte Audiofunktion nicht.');
+      this._errorKey.set('unsupported');
       return;
     }
 
@@ -71,7 +78,7 @@ export class AudioService implements OnDestroy {
     this._status.set('requesting');
     this._measurement.set(null);
     this._inputLevel.set(0);
-    this._errorMessage.set(null);
+    this._errorKey.set(null);
     this.recentFrequencies = [];
     this.receivedWorkletMessage = false;
 
@@ -92,7 +99,7 @@ export class AudioService implements OnDestroy {
 
       const audioTrack = this.stream.getAudioTracks()[0];
       if (!audioTrack || audioTrack.readyState !== 'live') {
-        throw new Error('Der Mikrofonstream enthält keine aktive Audiospur.');
+        throw new Error('The microphone stream has no live audio track.');
       }
 
       // Re-check after the permission dialog. Mobile browsers may suspend the
@@ -130,7 +137,7 @@ export class AudioService implements OnDestroy {
         if (this.audioContext?.state === 'running' && this.stream?.active) {
           if (this._status() === 'suspended') {
             this._status.set('listening');
-            this._errorMessage.set(null);
+            this._errorKey.set(null);
           }
         } else if (
           (this.audioContext?.state === 'suspended' ||
@@ -138,9 +145,7 @@ export class AudioService implements OnDestroy {
           this._status() === 'listening'
         ) {
           this._status.set('suspended');
-          this._errorMessage.set(
-            'Die Audioverarbeitung wurde vom System pausiert. Tippe erneut auf Mikrofon aktivieren.'
-          );
+          this._errorKey.set('system-paused');
         }
       };
 
@@ -151,21 +156,27 @@ export class AudioService implements OnDestroy {
       await this.ensureAudioContextRunning();
       this._status.set('listening');
 
+      // The user may have left while the permission prompt was open. No further
+      // visibilitychange event follows, so stop the microphone here.
+      if (document.visibilityState === 'hidden') {
+        await this.pauseForBackground();
+        return;
+      }
+
       // Even a silent microphone produces worklet messages. If no message
       // arrives at all, the worklet graph is not processing the input stream.
       this.startupTimer = setTimeout(() => {
         if (!this.receivedWorkletMessage && this._status() === 'listening') {
           this._status.set('error');
-          this._errorMessage.set(
-            'Das Mikrofon wurde freigegeben, aber die Audioverarbeitung erhält keine Daten. Bitte starte Saituno neu und versuche es erneut.'
-          );
+          this._errorKey.set('no-data');
           void this.releaseAudioResources();
         }
       }, 2500);
     } catch (error) {
       await this.releaseAudioResources();
-      this._status.set(this.getErrorStatus(error));
-      this._errorMessage.set(this.getErrorMessage(error));
+      const key = this.getErrorKey(error);
+      this._status.set(this.getErrorStatus(key));
+      this._errorKey.set(key);
     } finally {
       this.startInProgress = false;
     }
@@ -176,7 +187,7 @@ export class AudioService implements OnDestroy {
     this.recentFrequencies = [];
     this._measurement.set(null);
     this._inputLevel.set(0);
-    this._errorMessage.set(null);
+    this._errorKey.set(null);
     this._status.set('idle');
   }
 
@@ -193,9 +204,7 @@ export class AudioService implements OnDestroy {
   private async pauseForBackground(): Promise<void> {
     if (this._status() !== 'listening') return;
     this._status.set('paused');
-    this._errorMessage.set(
-      'Das Mikrofon wurde beim Wechsel in den Hintergrund aus Datenschutz- und Energiespargründen deaktiviert. Tippe zum Fortsetzen erneut auf Mikrofon aktivieren.'
-    );
+    this._errorKey.set('background');
     this._measurement.set(null);
     this._inputLevel.set(0);
     this.recentFrequencies = [];
@@ -204,13 +213,13 @@ export class AudioService implements OnDestroy {
 
   private async ensureAudioContextRunning(): Promise<void> {
     if (!this.audioContext || this.audioContext.state === 'closed') {
-      throw new Error('Der AudioContext konnte nicht geöffnet werden.');
+      throw new Error('The AudioContext could not be opened.');
     }
     if (this.audioContext.state !== 'running') {
       await this.audioContext.resume();
     }
     if (this.audioContext.state !== 'running') {
-      throw new Error('Die Audioverarbeitung konnte nicht gestartet werden.');
+      throw new Error('The AudioContext is not running.');
     }
   }
 
@@ -222,7 +231,7 @@ export class AudioService implements OnDestroy {
   }
 
   private async handleProcessorError(): Promise<void> {
-    this._errorMessage.set('Die Audioverarbeitung wurde unerwartet beendet.');
+    this._errorKey.set('processor-stopped');
     await this.releaseAudioResources();
     this._status.set('error');
   }
@@ -240,7 +249,7 @@ export class AudioService implements OnDestroy {
     if (this.recentFrequencies.length > 5) this.recentFrequencies.shift();
     const sorted = [...this.recentFrequencies].sort((a, b) => a - b);
     const frequency = sorted[Math.floor(sorted.length / 2)];
-    const pitch = frequencyToPitch(frequency);
+    const pitch = frequencyToPitch(frequency, this.settings.settings().referenceFrequency);
     if (!pitch) {
       this._measurement.set(null);
       return;
@@ -277,33 +286,23 @@ export class AudioService implements OnDestroy {
     this.audioContext = null;
   }
 
-  private getErrorStatus(error: unknown): AudioStatus {
-    if (error instanceof DOMException && error.name === 'NotAllowedError') {
-      return 'permission-denied';
-    }
-    if (
-      error instanceof DOMException &&
-      (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError')
-    ) {
-      return 'no-input';
-    }
-    return 'error';
+  private getErrorStatus(key: AudioErrorKey): AudioStatus {
+    if (key === 'permission-denied') return 'permission-denied';
+    return key === 'no-microphone' ? 'no-input' : 'error';
   }
 
-  private getErrorMessage(error: unknown): string {
-    if (error instanceof DOMException && error.name === 'NotAllowedError') {
-      return 'Mikrofonzugriff wurde verweigert. Bitte erlaube den Zugriff in den Geräteeinstellungen.';
+  private getErrorKey(error: unknown): AudioErrorKey {
+    if (!(error instanceof DOMException)) return 'start-failed';
+    switch (error.name) {
+      case 'NotAllowedError':
+        return 'permission-denied';
+      case 'NotFoundError':
+      case 'DevicesNotFoundError':
+        return 'no-microphone';
+      case 'NotReadableError':
+        return 'microphone-busy';
+      default:
+        return 'start-failed';
     }
-    if (
-      error instanceof DOMException &&
-      (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError')
-    ) {
-      return 'Es wurde kein Mikrofon gefunden.';
-    }
-    if (error instanceof DOMException && error.name === 'NotReadableError') {
-      return 'Das Mikrofon kann gerade nicht verwendet werden. Prüfe, ob eine andere App darauf zugreift.';
-    }
-    if (error instanceof Error && error.message) return error.message;
-    return 'Die Audioverarbeitung konnte nicht gestartet werden. Bitte versuche es erneut.';
   }
 }

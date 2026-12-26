@@ -5,25 +5,34 @@
       class="selection-button"
       aria-haspopup="dialog"
       [attr.aria-expanded]="isSheetOpen()"
-      [attr.aria-label]="
-        'Instrument und Stimmung wählen, aktuell ' + activeInstrument().name + ', ' + activeTuning().name
-      "
       (click)="isSheetOpen.set(true)"
       data-testid="open-sheet"
     >
-      <strong>{{ activeInstrument().name }}</strong>
-      <span>{{ activeTuning().name }}</span>
+      <span class="visually-hidden">{{ t().openSelection }}</span>
+      <strong>{{ instrumentName(activeInstrument()) }}</strong>
+      <span>{{ tuningName(activeTuning()) }}</span>
       <ion-icon name="chevron-down" aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="settings-button"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="isSettingsOpen()"
+      [attr.aria-label]="t().settings"
+      (click)="isSettingsOpen.set(true)"
+      data-testid="open-settings"
+    >
+      <ion-icon name="settings-outline" aria-hidden="true" />
     </button>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [forceOverscroll]="false">
-  <main class="screen" data-testid="app-screen">
-    <h1 class="visually-hidden">Saituno Stimmgerät</h1>
+  <div class="screen" data-testid="app-screen">
+    <h1 class="visually-hidden">{{ t().appTitle }}</h1>
     <section
       class="stage"
-      aria-label="Stimmanzeige"
+      [attr.aria-label]="t().tunerDisplay"
       [class.is-live]="isListening()"
       [class.is-tuned]="isInTune()"
       [class.is-flat]="tuningStatus() === 'flat'"
@@ -54,10 +63,7 @@
         </div>
       </div>
       <p class="reading">
-        <strong data-testid="app-cents"
-          >{{ deviationCents() === null ? '–' : (deviationCents()! > 0 ? '+' : '') +
-          deviationCents()!.toFixed(0) }} Cent</strong
-        >
+        <strong data-testid="app-cents">{{ deviationLabel() ?? '–' }} {{ t().cents }}</strong>
         <span>{{ measurement() ? measurement()!.frequency.toFixed(1) + ' Hz' : '– Hz' }}</span>
       </p>
       <p class="status" role="status" aria-live="polite" data-testid="tuner-status">
@@ -65,25 +71,27 @@
       </p>
     </section>
 
-    <section class="controls" aria-label="Bedienung">
+    <section class="controls" [attr.aria-label]="t().controls">
       <ion-segment
         [value]="selectionMode()"
         (ionChange)="setMode($event.detail.value === 'manual' ? 'manual' : 'auto')"
-        aria-label="Saitenauswahl"
+        [attr.aria-label]="t().stringSelection"
         data-testid="app-mode"
       >
-        <ion-segment-button value="auto"><ion-label>Automatisch</ion-label></ion-segment-button>
-        <ion-segment-button value="manual"><ion-label>Manuell</ion-label></ion-segment-button>
+        <ion-segment-button value="auto"><ion-label>{{ t().auto }}</ion-label></ion-segment-button>
+        <ion-segment-button value="manual"
+          ><ion-label>{{ t().manual }}</ion-label></ion-segment-button
+        >
       </ion-segment>
 
-      <div class="strings" role="group" aria-label="Saite auswählen">
+      <div class="strings" role="group" [attr.aria-label]="t().chooseString">
         @for (string of strings(); track string.id + string.label) {
         <button
           type="button"
           class="string"
           [class.selected]="activeString()?.id === string.id"
           [attr.aria-pressed]="activeString()?.id === string.id"
-          [attr.aria-label]="'Saite ' + string.label + ', ' + string.note + string.octave"
+          [attr.aria-label]="t().stringLabel(string.label, string.note + string.octave)"
           (click)="selectString(string.id)"
           [attr.data-testid]="'string-' + string.id"
         >
@@ -101,12 +109,10 @@
         data-testid="tuner-toggle"
       >
         <ion-icon [name]="isListening() ? 'stop' : 'mic'" aria-hidden="true" />
-        @if (status() === 'requesting') { Mikrofon wird gestartet … } @else if (isListening()) {
-        Stimmgerät stoppen } @else if (status() === 'paused' || status() === 'suspended') { Mikrofon
-        erneut aktivieren } @else { Mikrofon aktivieren }
+        {{ toggleLabel() }}
       </button>
     </section>
-  </main>
+  </div>
 </ion-content>
 
 <ion-modal
@@ -115,52 +121,76 @@
   [initialBreakpoint]="1"
   [breakpoints]="[0, 1]"
   (didDismiss)="isSheetOpen.set(false)"
-  aria-label="Instrument und Stimmung"
+  (willPresent)="nameDialog($event, t().instrumentAndTuning)"
 >
   <ng-template>
     <div class="sheet" data-testid="selection-sheet">
-      <h2>Instrument</h2>
+      <h2>{{ t().instrument }}</h2>
       <ion-segment
         [value]="selectedInstrumentId()"
         (ionChange)="chooseInstrument('' + $event.detail.value)"
-        aria-label="Instrument"
+        [attr.aria-label]="t().instrument"
       >
         @for (instrument of instruments; track instrument.id) {
         <ion-segment-button
           [value]="instrument.id"
           [attr.data-testid]="'instrument-' + instrument.id"
         >
-          <ion-label>{{ instrument.name }}</ion-label>
+          <ion-label>{{ instrumentName(instrument) }}</ion-label>
         </ion-segment-button>
         }
       </ion-segment>
-      <h2>Stimmung</h2>
-      <ion-list lines="none">
+      <h2>{{ t().tuning }}</h2>
+      <div class="tunings">
         <ion-radio-group
           [value]="selectedTuningId()"
           (ionChange)="chooseTuning($event.detail.value)"
-          aria-label="Stimmung"
+          [attr.aria-label]="t().tuning"
         >
           @for (tuning of availableTunings(); track tuning.id) {
-          <ion-item>
+          <ion-item lines="none">
             <ion-radio [value]="tuning.id" [attr.data-testid]="'tuning-' + tuning.id"
-              >{{ tuning.name }}</ion-radio
+              >{{ tuningName(tuning) }}</ion-radio
             >
           </ion-item>
           }
         </ion-radio-group>
-      </ion-list>
+      </div>
       <button
         type="button"
         class="primary"
         (click)="isSheetOpen.set(false)"
         data-testid="close-sheet"
       >
-        Fertig
+        {{ t().done }}
       </button>
       <p class="privacy">
-        <ion-icon name="lock-closed" aria-hidden="true" /> Dein Audio bleibt auf diesem Gerät.
+        <ion-icon name="lock-closed" aria-hidden="true" /> {{ t().privacyShort }}
       </p>
+    </div>
+  </ng-template>
+</ion-modal>
+
+<ion-modal
+  class="selection-sheet"
+  [isOpen]="isSettingsOpen()"
+  [initialBreakpoint]="1"
+  [breakpoints]="[0, 1]"
+  (didDismiss)="isSettingsOpen.set(false)"
+  (willPresent)="nameDialog($event, t().settings)"
+>
+  <ng-template>
+    <div class="sheet" data-testid="settings-sheet">
+      <h2>{{ t().settings }}</h2>
+      <app-settings-panel />
+      <button
+        type="button"
+        class="primary"
+        (click)="isSettingsOpen.set(false)"
+        data-testid="close-settings"
+      >
+        {{ t().done }}
+      </button>
     </div>
   </ng-template>
 </ion-modal>

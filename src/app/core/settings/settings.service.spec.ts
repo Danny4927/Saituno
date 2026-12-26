@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
-import { DEFAULT_SETTINGS, SettingsService } from './settings.service';
+import { DEFAULT_SETTINGS, normalizeReferenceFrequency, SettingsService } from './settings.service';
 
 vi.mock('@capacitor/preferences', () => ({
   Preferences: {
@@ -44,6 +44,7 @@ describe('SettingsService', () => {
     await service.load();
 
     expect(service.settings()).toEqual({
+      ...DEFAULT_SETTINGS,
       instrumentId: 'bass',
       tuningId: 'bass-5-standard',
       selectionMode: 'manual',
@@ -77,6 +78,7 @@ describe('SettingsService', () => {
     });
 
     expect(service.settings()).toEqual({
+      ...DEFAULT_SETTINGS,
       instrumentId: 'ukulele',
       tuningId: 'ukulele-low-g',
       selectionMode: 'manual',
@@ -140,7 +142,7 @@ describe('SettingsService', () => {
     const service = new SettingsService();
     await service.load();
 
-    expect(service.settings()).toEqual(saved);
+    expect(service.settings()).toEqual({ ...DEFAULT_SETTINGS, ...saved });
   });
   it('prefers native Preferences over stale WebView localStorage', async () => {
     const webValue = {
@@ -164,5 +166,49 @@ describe('SettingsService', () => {
 
     expect(service.settings()).toEqual(DEFAULT_SETTINGS);
     expect(Preferences.get).toHaveBeenCalledWith({ key: 'saituno.settings.v1' });
+  });
+
+  it('persists reference pitch, theme and language', async () => {
+    const service = new SettingsService();
+    await service.update({ referenceFrequency: 442, theme: 'light', language: 'en' });
+    const saved = vi.mocked(Preferences.set).mock.lastCall![0].value;
+    vi.mocked(Preferences.get).mockResolvedValue({ value: saved });
+
+    const restored = new SettingsService();
+    await restored.load();
+
+    expect(restored.settings()).toEqual({
+      ...DEFAULT_SETTINGS,
+      referenceFrequency: 442,
+      theme: 'light',
+      language: 'en'
+    });
+  });
+
+  it('keeps valid preferences when other saved values are invalid', async () => {
+    vi.mocked(Preferences.get).mockResolvedValue({
+      value: JSON.stringify({
+        instrumentId: 'unknown',
+        referenceFrequency: 'loud',
+        theme: 'pink',
+        language: 'en'
+      })
+    });
+    const service = new SettingsService();
+    await service.load();
+
+    expect(service.settings()).toEqual({ ...DEFAULT_SETTINGS, language: 'en' });
+  });
+
+  it.each([
+    [442, 442],
+    [432.14, 432.1],
+    [100, 415],
+    [1000, 466],
+    [Number.NaN, 440],
+    ['442', 440],
+    [undefined, 440]
+  ])('normalizes reference pitch %s to %s', (input, expected) => {
+    expect(normalizeReferenceFrequency(input)).toBe(expected);
   });
 });

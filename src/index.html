@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" style="background: #0d1118">
+<html lang="de">
   <head>
     <meta charset="utf-8" />
     <title>Saituno – Instrument Tuner</title>
@@ -12,8 +12,31 @@
     <meta name="apple-mobile-web-app-title" content="Saituno" />
     <meta
       name="description"
-      content="Saituno ist ein kostenloser Open-Source-Stimmgerät für Gitarre, Bass und Ukulele."
+      content="Saituno ist ein kostenloses Open-Source-Stimmgerät für Gitarre, Bass und Ukulele."
     />
+    <script>
+      // Apply the saved theme before the first paint; ThemeService takes over afterwards.
+      (function () {
+        var theme = 'system';
+        try {
+          theme = JSON.parse(localStorage.getItem('saituno.settings.v1') || '{}').theme;
+        } catch (error) {
+          // Storage can be blocked or corrupt; follow the system then.
+        }
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <style>
+      html {
+        background: #0d1118;
+      }
+      html[data-theme='light'] {
+        background: #f3f5f8;
+      }
+    </style>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />

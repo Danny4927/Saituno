@@ -25,7 +25,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Saituno benötigt das Mikrofon, um Töne lokal zu erkennen. Audiodaten werden nicht aufgezeichnet oder übertragen.</string>
+	<string>Saituno needs the microphone to detect notes on this device. Audio is never recorded or transmitted.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
