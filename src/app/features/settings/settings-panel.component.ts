@@ -8,22 +8,19 @@ import {
   SettingsService,
   type AppSettings
 } from '../../core/settings/settings.service';
+import { LegalLinksComponent } from '../legal/legal-links.component';
 
-/** Public page, so the app opens it in the browser and the stores can link to it. */
-const PRIVACY_URL = 'https://danny4927.github.io/Saituno/privacy.html';
-
-/** Reference pitch, appearance, language and licenses; used by website and app. */
+/** Reference pitch, appearance, language, legal links and licenses; used by website and app. */
 @Component({
   selector: 'app-settings-panel',
   standalone: true,
+  imports: [LegalLinksComponent],
   templateUrl: './settings-panel.component.html',
   styleUrl: './settings-panel.component.scss'
 })
 export class SettingsPanelComponent {
   private readonly settingsService = inject(SettingsService);
-  private readonly i18n = inject(I18nService);
-  readonly t = this.i18n.messages;
-  readonly privacyUrl = computed(() => `${PRIVACY_URL}#${this.i18n.language()}`);
+  readonly t = inject(I18nService).messages;
   readonly settings = this.settingsService.settings;
   readonly minReference = MIN_REFERENCE_FREQUENCY;
   readonly maxReference = MAX_REFERENCE_FREQUENCY;

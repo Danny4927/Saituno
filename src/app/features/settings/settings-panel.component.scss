@@ -62,7 +62,6 @@ input {
   padding: 0 14px;
   cursor: pointer;
 }
-a,
 button,
 input,
 select,
@@ -72,12 +71,6 @@ pre {
     outline: 3px solid var(--text);
     outline-offset: 2px;
   }
-}
-.privacy {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--muted);
 }
 .licenses {
   summary {

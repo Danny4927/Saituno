@@ -56,14 +56,7 @@
     <option value="en" lang="en" [selected]="settings().language === 'en'">English</option>
   </select>
 </label>
-<a
-  class="privacy"
-  [href]="privacyUrl()"
-  target="_blank"
-  rel="noopener"
-  data-testid="privacy-policy"
-  >{{ t().privacyPolicy }}</a
->
+<app-legal-links data-testid="legal-links" />
 <details class="licenses" (toggle)="loadLicenses($event)" data-testid="licenses">
   <summary>{{ t().licenses }}</summary>
   @if (licenses() === 'loading') {

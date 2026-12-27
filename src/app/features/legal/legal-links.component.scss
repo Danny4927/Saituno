@@ -1,0 +1,16 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+
+  &:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+  }
+}

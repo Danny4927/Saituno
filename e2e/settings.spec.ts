@@ -61,7 +61,11 @@ test.describe('website', () => {
     await page.getByTestId('language-select').selectOption('en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: /Tune your instrument/i })).toBeVisible();
-    await expect(page.getByTestId('privacy-policy')).toHaveAttribute('href', /privacy\.html#en$/);
+    for (const place of ['legal-links', 'footer-legal-links']) {
+      const links = page.getByTestId(place).getByRole('link');
+      await expect(links.nth(0)).toHaveAttribute('href', /impressum\.html#en$/);
+      await expect(links.nth(1)).toHaveAttribute('href', /privacy\.html#en$/);
+    }
     await page.reload();
     await expect(page.getByTestId('tuner-toggle')).toContainText('Turn on microphone');
     await page.getByTestId('instrument-select').selectOption('bass');

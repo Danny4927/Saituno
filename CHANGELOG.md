@@ -7,7 +7,7 @@ The format follows Keep a Changelog. Versions follow Semantic Versioning.
 ## [0.1.1] - Unreleased
 
 ### Added
-- Privacy policy, linked in the settings.
+- Legal notice and privacy policy, linked in the settings and on the website.
 - Texts and pictures for Google Play and F-Droid; tags can upload releases to Google Play.
 
 ### Improved
