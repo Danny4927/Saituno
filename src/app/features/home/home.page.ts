@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
 import { IonContent } from '@ionic/angular';
+import { LegalLinksComponent } from '../legal/legal-links.component';
 import { SettingsPanelComponent } from '../settings/settings-panel.component';
 import { TunerPageBase } from '../tuner/tuner-page.base';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [IonContent, SettingsPanelComponent],
+  imports: [IonContent, LegalLinksComponent, SettingsPanelComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss'
 })
