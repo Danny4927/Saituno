@@ -13,5 +13,5 @@ export class LegalLinksComponent {
   readonly t = this.i18n.messages;
   readonly language = this.i18n.language;
   /** Public pages, so the app opens them in the browser and the stores can link to them. */
-  readonly baseUrl = 'https://danny4927.github.io/Saituno';
+  readonly baseUrl = 'https://saituno.de';
 }

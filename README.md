@@ -2,6 +2,8 @@
 
 **A simple, free tuner for guitar, bass and ukulele.**
 
+Website: [saituno.de](https://saituno.de), hosted on GitHub Pages. The custom domain is set in the repository settings under Pages.
+
 Saituno is an open-source, privacy-first instrument tuner. The application is designed to run locally in the browser or as a native Android/iOS app. There is no backend, account system, analytics, advertising or audio upload.
 
 > **Project status (26 December 2026):** All planned MVP features are implemented and tested automatically. Tests on real devices, calibrated pitch/latency measurements, a manual screen-reader review and release signing remain open. They are tracked as Phase 7 in [the project plan](docs/PROJECT_PLAN.md) and [the release checklist](docs/PHASE_6_RELEASE_CHECKLIST.md). Saituno is not yet declared production-release-ready.
@@ -35,7 +37,7 @@ Useful commands:
 | --- | --- |
 | `npm run build` | Development/default Angular build |
 | `npm run build:production` | Production web build |
-| `npm run build:pages` | Production build for the GitHub Pages repository path |
+| `npm run build:pages` | Production build for the website, https://saituno.de |
 | `npm run build:native` | Production build with a root base path for Capacitor |
 | `npm run build:native:android` | Build web assets and synchronize Capacitor Android |
 | `npm run build:native:ios` | Build web assets and synchronize Capacitor iOS |

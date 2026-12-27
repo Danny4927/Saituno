@@ -11,6 +11,7 @@ The format follows Keep a Changelog. Versions follow Semantic Versioning.
 - Texts and pictures for Google Play and F-Droid; tags can upload releases to Google Play.
 
 ### Improved
+- The website moves to https://saituno.de. Reinstall the web app from there; its settings are not carried over.
 - The Android app no longer contains the unused Google Services build plugin, and builds of the same commit are meant to be identical.
 
 ## [0.1.0] - 2026-12-27

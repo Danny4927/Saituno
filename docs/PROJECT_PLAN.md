@@ -596,23 +596,19 @@ Die produktive Web-App wird kostenlos über **GitHub Pages** aus diesem Reposito
 
 ### Angular-Konfiguration
 
-GitHub Pages veröffentlicht ein Projekt standardmäßig unter einer Repository-Unteradresse, beispielsweise:
+Die Website läuft unter der eigenen Domain `https://saituno.de/`. Die Domain ist in den Repository-Einstellungen unter Pages eingetragen; eine `CNAME`-Datei ist beim Deployment über GitHub Actions nicht nötig.
 
-`https://<owner>.github.io/<repository>/`
+Die App liegt damit im Hauptverzeichnis und wird mit passendem Base-Href gebaut (`npm run build:pages`):
 
-Daher muss der Angular-Build den passenden Base-Href erhalten, beispielsweise:
-
-`ng build --configuration production --base-href /Saituno/`
-
-Der tatsächliche Pfad muss aus Owner und Repository-Namen der GitHub-Pages-Adresse abgeleitet und in der Workflow-Konfiguration zentral gepflegt werden.
+`ng build --configuration production --base-href /`
 
 ### Routing und statische Dateien
 
 - Angular-Routing muss mit dem statischen Hosting von GitHub Pages kompatibel sein.
 - Für den MVP wird Hash-Routing (`useHash: true`) bevorzugt, damit direkte Aufrufe und Reloads tiefer Routen nicht auf einen fehlenden Server-Fallback angewiesen sind.
-- Asset-, Manifest-, Service-Worker- und AudioWorklet-URLs müssen auch unter dem Repository-Unterpfad korrekt aufgelöst werden.
+- Asset-, Manifest-, Service-Worker- und AudioWorklet-URLs müssen unter der eigenen Domain korrekt aufgelöst werden.
 - PWA-Manifest und Service-Worker-Scope müssen den tatsächlichen Deployment-Pfad berücksichtigen.
-- Die Anwendung muss nach Veröffentlichung unter dem GitHub-Pages-Unterpfad vollständig funktionieren; ein Test nur unter `/` reicht nicht aus.
+- Die Anwendung muss nach Veröffentlichung unter `https://saituno.de/` vollständig funktionieren.
 
 ### GitHub Actions – Pages
 

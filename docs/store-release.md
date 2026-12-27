@@ -21,7 +21,7 @@ Aus der Version entsteht die Nummer, die Android vergleicht: `1.2.3` wird zu `10
 3. Bei der Play-App-Signatur den **eigenen vorhandenen Schlüssel** hochladen, also den aus `ANDROID_KEYSTORE_BASE64`. Sonst signiert Google mit einem anderen Schlüssel, und Nutzer können nicht zwischen Play, GitHub und F-Droid wechseln. Das lässt sich später nicht einfach ändern.
 4. Das erste App Bundle von Hand in den geschlossenen Test hochladen. Es liegt als Artefakt `saituno-android-bundle` am Lauf des Release-Workflows.
 5. Die Angaben unter „App-Inhalte“ ausfüllen:
-   - Datenschutzerklärung: `https://danny4927.github.io/Saituno/privacy.html`
+   - Datenschutzerklärung: `https://saituno.de/privacy.html`
    - Werbung: nein
    - Anmeldung nötig: nein
    - Datensicherheit: Es werden keine Daten erhoben oder geteilt. Der Ton wird nur auf dem Gerät verarbeitet.
