@@ -64,7 +64,7 @@ Use a signal generator or calibrated reference. A phone speaker alone is not a s
 
 ## 5. Native release readiness
 
-- [x] App name and package/bundle identifiers are set; app version aligned to 0.1.0. Revisit before public launch.
+- [x] App name and package/bundle identifiers are set; app version aligned (`npm run release:check`). Revisit before public launch.
 - [x] Web SVG icon, Android launcher/adaptive icon and Android/iOS splash assets are present; visual device review remains open.
 - [x] Reproducible Android build workflow and protected release-signing configuration are implemented; signing still requires repository secrets.
 - [ ] Configure Android signing secrets and create a secure offline keystore backup; never commit credentials.

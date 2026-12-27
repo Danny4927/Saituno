@@ -61,6 +61,7 @@ test.describe('website', () => {
     await page.getByTestId('language-select').selectOption('en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: /Tune your instrument/i })).toBeVisible();
+    await expect(page.getByTestId('privacy-policy')).toHaveAttribute('href', /privacy\.html#en$/);
     await page.reload();
     await expect(page.getByTestId('tuner-toggle')).toContainText('Turn on microphone');
     await page.getByTestId('instrument-select').selectOption('bass');
@@ -91,6 +92,8 @@ test('installed app offers the same settings', async ({ page }) => {
   await expect(page.getByTestId('tuner-toggle')).toContainText('Turn on microphone');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect
-    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('saituno.settings.v1') ?? '{}')))
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('saituno.settings.v1') ?? '{}'))
+    )
     .toMatchObject({ referenceFrequency: 441, theme: 'light', language: 'en' });
 });

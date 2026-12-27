@@ -1,0 +1,18 @@
+Saituno ist ein einfaches, kostenloses Stimmgerät für Gitarre, Bass und Ukulele. Aktiviere das Mikrofon, schlage eine Saite an und stimme sie, bis die Anzeige in der Mitte steht.
+
+Funktionen:
+• Erkennt die gespielte Saite automatisch, oder du wählst sie selbst
+• Zeigt die Abweichung in Cent und sagt, ob du höher oder tiefer stimmen musst
+• Gitarre: Standard, Drop D, Eb und D
+• Bass: 4, 5 und 6 Saiten, BEAD und Drop D
+• Ukulele: hohes und tiefes G
+• Kammerton A4 von 415 bis 466 Hz einstellbar
+• Helles und dunkles Design
+• Deutsch und Englisch
+• Funktioniert ohne Internetverbindung
+
+Privat:
+Der Ton wird nur auf deinem Gerät ausgewertet. Er wird weder aufgenommen noch gespeichert oder übertragen. Es gibt keine Werbung, kein Konto und kein Tracking.
+
+Saituno ist Open Source unter der MIT-Lizenz:
+https://github.com/danny4927/saituno
