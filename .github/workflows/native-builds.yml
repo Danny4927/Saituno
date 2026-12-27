@@ -52,6 +52,17 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
+      - name: Build unsigned release APK and App Bundle
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease bundleRelease
+      - uses: actions/upload-artifact@v6
+        with:
+          name: saituno-android-release-unsigned
+          path: |
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v6
         with:
           name: saituno-android-debug

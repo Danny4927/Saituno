@@ -43,6 +43,9 @@ Useful commands:
 | `npm test` | Run unit tests with Vitest |
 | `npm run test:e2e` | Run Playwright browser, accessibility and visual tests |
 | `npm run test:pwa` | Test the `build:pages` output offline |
+| `npm run store-assets` | Render the pictures for the store listings |
+| `npm run release:version 0.2.0` | Set a new version |
+| `npm run release:check` | Check versions and store texts |
 | `npm run licenses` | Update the third-party license notices |
 
 ## Native projects
@@ -62,14 +65,14 @@ Android builds require the Android SDK and JDK 21. iOS builds require macOS and 
 
 ## Releases
 
-Version tags use the `vMAJOR.MINOR.PATCH` format and must match `package.json` (currently `v0.1.0`). Pushing a matching tag starts the Android release workflow. Before creating a public release, configure these repository or environment secrets:
+Version tags use the `vMAJOR.MINOR.PATCH` format and must match `package.json`. `npm run release:version 0.2.0` sets a new version in every file that stores it, and `npm run release:check` finds mismatches. Pushing a matching tag starts the Android release workflow. Before creating a public release, configure these repository or environment secrets:
 
 - `ANDROID_KEYSTORE_BASE64`: base64-encoded release keystore (`base64 -w 0 release.jks`)
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-The workflow signs and verifies the APK, generates a SHA-256 checksum and attaches both files to the GitHub Release. Never use a debug keystore for public releases. Without these secrets the release job intentionally fails instead of publishing an unsigned APK. iOS is compiled for the Simulator in CI; App Store/TestFlight distribution still requires Apple signing certificates, provisioning and account credentials, which are not stored in this repository.
+The workflow signs and verifies the APK, generates a SHA-256 checksum and attaches both files to the GitHub Release. It can also upload an App Bundle to Google Play. [docs/store-release.md](docs/store-release.md) (German) explains the setup for Google Play and F-Droid. Never use a debug keystore for public releases. Without these secrets the release job intentionally fails instead of publishing an unsigned APK. iOS is compiled for the Simulator in CI; App Store/TestFlight distribution still requires Apple signing certificates, provisioning and account credentials, which are not stored in this repository.
 
 ## PWA
 

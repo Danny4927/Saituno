@@ -43,6 +43,9 @@ jobs:
       - name: Check third-party license notices
         run: npm run licenses:check
 
+      - name: Check version and store texts
+        run: npm run release:check
+
       - name: Run unit tests
         run: npm test
 

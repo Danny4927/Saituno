@@ -4,7 +4,16 @@ All notable user-facing changes to Saituno are documented here.
 
 The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
-## [0.1.0] - Unreleased
+## [0.1.1] - Unreleased
+
+### Added
+- Privacy policy, linked in the settings.
+- Texts and pictures for Google Play and F-Droid; tags can upload releases to Google Play.
+
+### Improved
+- The Android app no longer contains the unused Google Services build plugin, and builds of the same commit are meant to be identical.
+
+## [0.1.0] - 2026-12-27
 
 Phase 6 release preparation is implemented. Public release is pending Phase 7 device validation, calibrated audio measurements, manual accessibility/license review and signing setup.
 
