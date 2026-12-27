@@ -5,7 +5,7 @@ import { extname, join, normalize } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 const ROOT = 'dist/saituno/browser';
-const BASE = '/Saituno/';
+const BASE = '/';
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -20,7 +20,7 @@ const TYPES: Record<string, string> = {
 let server: Server;
 let url: string;
 
-/** Serves the build below the GitHub Pages path. */
+/** Serves the build at the root, like https://saituno.de. */
 test.beforeAll(async () => {
   server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost');
@@ -60,7 +60,7 @@ test('starts and tunes offline after the first visit', async ({ page }) => {
             }
           }
           return ['index.html', 'worklets/yin-processor.js', 'third-party-licenses.txt'].filter(
-            (file) => !paths.includes(`/Saituno/${file}`)
+            (file) => !paths.includes(`/${file}`)
           );
         }),
       { timeout: 45_000 }
