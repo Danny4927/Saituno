@@ -1,1 +1,2 @@
 • Legal notice and privacy policy linked in the settings
+• The screen stays on while the microphone is active

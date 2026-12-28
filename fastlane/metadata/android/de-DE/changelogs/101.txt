@@ -1,1 +1,2 @@
 • Impressum und Datenschutzerklärung in den Einstellungen verlinkt
+• Der Bildschirm bleibt an, solange das Mikrofon aktiv ist

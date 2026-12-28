@@ -9,7 +9,7 @@ src/app/
   core/settings/       Validated, locally stored preferences
   core/i18n/           German and English texts
   core/theme/          Dark, light or system appearance
-  core/platform/       Website or installed app?
+  core/platform/       Website or installed app? Keeps the screen on while listening
   features/tuner/      State shared by both tuner screens
   features/home/       Website screen
   features/tuner-app/  Installed-app screen
