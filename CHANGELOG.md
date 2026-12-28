@@ -4,18 +4,22 @@ All notable user-facing changes to Saituno are documented here.
 
 The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
-## [0.1.1] - Unreleased
+## [0.1.2] - 2026-12-28
+
+### Improved
+- The website moves to https://saituno.de. Reinstall the web app from there; its settings are not carried over.
+
+### Fixed
+- The screen stays on while the microphone is active.
+
+## [0.1.1] - 2026-12-27
 
 ### Added
 - Legal notice and privacy policy, linked in the settings and on the website.
 - Texts and pictures for Google Play and F-Droid; tags can upload releases to Google Play.
 
 ### Improved
-- The website moves to https://saituno.de. Reinstall the web app from there; its settings are not carried over.
 - The Android app no longer contains the unused Google Services build plugin, and builds of the same commit are meant to be identical.
-
-### Fixed
-- The screen stays on while the microphone is active.
 
 ## [0.1.0] - 2026-12-27
 
