@@ -19,6 +19,7 @@ Phase 5 hardens Saituno for repeat use as a web app or a Capacitor app.
 - Require an explicit user gesture to start the microphone again after returning to the app.
 - Show a distinct paused state and an explicit reactivation action.
 - Do not keep the microphone active in the background.
+- Keep the screen on while the microphone is active; allow it to turn off again afterwards.
 
 ### Offline behavior
 

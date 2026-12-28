@@ -14,6 +14,9 @@ The format follows Keep a Changelog. Versions follow Semantic Versioning.
 - The website moves to https://saituno.de. Reinstall the web app from there; its settings are not carried over.
 - The Android app no longer contains the unused Google Services build plugin, and builds of the same commit are meant to be identical.
 
+### Fixed
+- The screen stays on while the microphone is active.
+
 ## [0.1.0] - 2026-12-27
 
 Phase 6 release preparation is implemented. Public release is pending Phase 7 device validation, calibrated audio measurements, manual accessibility/license review and signing setup.
