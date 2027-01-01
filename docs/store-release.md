@@ -1,6 +1,6 @@
 # Veröffentlichung in Google Play und F-Droid
 
-Texte und Bilder für beide Stores liegen in `fastlane/metadata/android/` auf Deutsch und Englisch.
+Texte und Bilder für beide Stores liegen in `fastlane/metadata/android/` auf Deutsch und Englisch. Alle Angaben für die Play Console stehen in [play-store-listing.md](play-store-listing.md).
 
 ## Neue Version veröffentlichen
 
@@ -20,11 +20,7 @@ Aus der Version entsteht die Nummer, die Android vergleicht: `1.2.3` wird zu `10
 2. App „Saituno“ anlegen: kostenlos, Standardsprache Deutsch.
 3. Bei der Play-App-Signatur den **eigenen vorhandenen Schlüssel** hochladen, also den aus `ANDROID_KEYSTORE_BASE64`. Sonst signiert Google mit einem anderen Schlüssel, und Nutzer können nicht zwischen Play, GitHub und F-Droid wechseln. Das lässt sich später nicht einfach ändern.
 4. Das erste App Bundle von Hand in den geschlossenen Test hochladen. Es liegt als Artefakt `saituno-android-bundle` am Lauf des Release-Workflows.
-5. Die Angaben unter „App-Inhalte“ ausfüllen:
-   - Datenschutzerklärung: `https://saituno.de/privacy.html`
-   - Werbung: nein
-   - Anmeldung nötig: nein
-   - Datensicherheit: Es werden keine Daten erhoben oder geteilt. Der Ton wird nur auf dem Gerät verarbeitet.
+5. Store-Eintrag und „App-Inhalte“ ausfüllen. Alle Antworten stehen in [play-store-listing.md](play-store-listing.md).
 6. Neue private Konten: 12 Tester müssen 14 Tage ohne Unterbrechung teilnehmen. Danach den Zugriff auf die Produktion beantragen.
 
 ### Automatischer Upload
