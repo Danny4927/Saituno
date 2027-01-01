@@ -4,6 +4,11 @@ All notable user-facing changes to Saituno are documented here.
 
 The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
+## [0.1.3] - 2027-01-01
+
+### Improved
+- New screenshots, pictures and extended descriptions for Google Play and F-Droid. The app itself is unchanged.
+
 ## [0.1.2] - 2026-12-28
 
 ### Improved
