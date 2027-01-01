@@ -1,18 +1,25 @@
 Saituno is a simple, free tuner for guitar, bass and ukulele. Turn on the microphone, pluck a string and tune it until the display is centered.
 
+How it works:
+1. Choose your instrument and tuning
+2. Turn on the microphone and pluck a string
+3. Tune the string until the needle and the note turn green
+
 Features:
 • Detects the string you play, or lets you choose it yourself
 • Shows the difference in cents and tells you whether to tune up or down
+• Shows the note and its frequency in hertz
 • Guitar: standard, drop D, Eb and D
 • Bass: 4, 5 and 6 strings, BEAD and drop D
 • Ukulele: high and low G
 • Reference pitch A4 adjustable from 415 to 466 Hz
+• The screen stays on while you tune
 • Light and dark theme
 • English and German
 • Works without an internet connection
 
 Private:
-Sound is analyzed on your device only. It is never recorded, stored or sent anywhere. There are no ads, no account and no tracking.
+Saituno needs the microphone to detect the pitch. Sound is analyzed on your device only. It is never recorded, stored or sent anywhere. There are no ads, no account and no tracking.
 
 Saituno is open source under the MIT license:
 https://github.com/danny4927/saituno
