@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   centsFromTarget,
   closestString,
+  detectString,
   getInstrument,
   getTuning,
   INSTRUMENTS,
@@ -56,6 +57,31 @@ describe('instrument and tuning catalog', () => {
     expect(closestString(73.416, dropD.strings)?.id).toBe('D2');
     expect(closestString(110, dropD.strings)?.id).toBe('A2');
     expect(closestString(0, dropD.strings)).toBeNull();
+  });
+
+  it('detects every string up to half a semitone off, in every tuning', () => {
+    for (const { tunings } of INSTRUMENTS) {
+      for (const { id, strings } of tunings) {
+        for (const string of strings) {
+          for (const cents of [-50, 0, 50]) {
+            const played = string.frequency * 2 ** (cents / 1200);
+            expect(detectString(played, strings)?.id, `${id} ${cents}`).toBe(string.id);
+          }
+        }
+      }
+    }
+  });
+
+  it.each([
+    ['guitar', 'guitar-standard', 'B3', -220],
+    ['guitar', 'guitar-standard', 'B3', -300],
+    ['guitar', 'guitar-standard', 'A2', -300],
+    ['guitar', 'guitar-standard', 'E2', -220],
+    ['ukulele', 'ukulele-high-g', 'A4', -120]
+  ])('does not guess for %s %s %s at %s cents', (instrument, tuning, id, cents) => {
+    const { strings } = getTuning(instrument, tuning)!;
+    const string = strings.find((candidate) => candidate.id === id)!;
+    expect(detectString(string.frequency * 2 ** (cents / 1200), strings)).toBeNull();
   });
 
   it('calculates cents and rejects invalid frequencies', () => {

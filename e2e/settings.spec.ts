@@ -71,6 +71,27 @@ test.describe('website', () => {
     await page.getByTestId('instrument-select').selectOption('bass');
     await expect(page.getByTestId('tuning-select')).toContainText('5-string Standard');
   });
+
+  test('names notes in German or internationally', async ({ page }) => {
+    const highString = page.getByTestId('string-B3').locator('strong');
+    await expect(highString).toHaveText('H');
+    await page.getByTestId('tuning-select').selectOption('guitar-eb-standard');
+    await expect(page.locator('.string-button strong')).toHaveText([
+      'Es',
+      'As',
+      'Des',
+      'Ges',
+      'B',
+      'Es'
+    ]);
+    await page.getByTestId('tuning-select').selectOption('guitar-standard');
+    await page.getByTestId('language-select').selectOption('en');
+    await expect(highString).toHaveText('B');
+    await page.getByTestId('note-names-select').selectOption('german');
+    await expect(highString).toHaveText('H');
+    await page.reload();
+    await expect(highString).toHaveText('H');
+  });
 });
 
 test.describe('English system', () => {

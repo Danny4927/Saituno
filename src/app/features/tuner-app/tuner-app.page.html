@@ -34,6 +34,7 @@
       class="stage"
       [attr.aria-label]="t().tunerDisplay"
       [class.is-live]="isListening()"
+      [class.is-held]="isHeld()"
       [class.is-tuned]="isInTune()"
       [class.is-flat]="tuningStatus() === 'flat'"
       [class.is-sharp]="tuningStatus() === 'sharp'"
@@ -84,7 +85,12 @@
         >
       </ion-segment>
 
-      <div class="strings" role="group" [attr.aria-label]="t().chooseString">
+      <div
+        class="strings"
+        [class.has-long-names]="hasLongNames()"
+        role="group"
+        [attr.aria-label]="t().chooseString"
+      >
         @for (string of strings(); track string.id + string.label) {
         <button
           type="button"

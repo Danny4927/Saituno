@@ -260,6 +260,18 @@ h1 span {
 .pitch-readout.is-sharp .cent-result strong {
   color: var(--sharp);
 }
+// Grey instead of transparent, so the last reading stays easy to read.
+.pitch-readout.is-held .note-value,
+.pitch-readout.is-held .cent-result strong {
+  color: var(--muted);
+}
+.pitch-readout.is-held .meter-needle {
+  background: var(--muted);
+}
+// A centered needle would look like a tuned string.
+.pitch-readout.is-unclear .meter-needle {
+  opacity: 0;
+}
 .frequency-value {
   min-height: 18px;
   margin: 0;

@@ -1,0 +1,3 @@
+• Keine falsche Richtung mehr bei stark verstimmten Saiten: Die App fragt, welche Saite du stimmst
+• Deutsche Notennamen: H statt B, in den Einstellungen wählbar
+• Der letzte Messwert bleibt kurz sichtbar, wenn die Saite ausklingt

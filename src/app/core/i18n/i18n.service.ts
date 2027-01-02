@@ -1,4 +1,5 @@
 import { computed, effect, inject, Injectable } from '@angular/core';
+import type { NoteNames } from '../../domain/tuner/note-names';
 import { SettingsService } from '../settings/settings.service';
 import { MESSAGES, resolveLanguage } from './messages';
 
@@ -10,6 +11,12 @@ export class I18nService {
     resolveLanguage(this.settings.settings().language, navigator.language)
   );
   readonly messages = computed(() => MESSAGES[this.language()]);
+
+  readonly noteNames = computed<NoteNames>(() => {
+    const { noteNames } = this.settings.settings();
+    if (noteNames !== 'system') return noteNames;
+    return this.language() === 'de' ? 'german' : 'international';
+  });
 
   constructor() {
     effect(() => {

@@ -100,6 +100,10 @@ button:focus-visible {
   &.is-tuned {
     --tone: var(--accent);
   }
+  // Grey instead of transparent, so the last reading stays easy to read.
+  &.is-held {
+    --tone: var(--muted);
+  }
 }
 .gauge {
   position: relative;
@@ -179,6 +183,9 @@ button:focus-visible {
   .is-tuned & {
     color: var(--accent);
   }
+  .is-held & {
+    color: var(--muted);
+  }
 }
 .reading {
   display: flex;
@@ -238,6 +245,7 @@ ion-segment-button {
   background: var(--raised);
   color: var(--text);
   font-size: 20px;
+  white-space: nowrap;
   font-weight: 650;
   transition: transform 100ms ease;
 
@@ -253,6 +261,17 @@ ion-segment-button {
   }
   &:active {
     transform: scale(0.94);
+  }
+}
+// "Des" and "Ges" would not fit on narrow phones otherwise.
+.strings.has-long-names {
+  gap: 4px;
+
+  .string {
+    font-size: clamp(14px, calc(5vw - 2px), 20px);
+  }
+  sub {
+    font-size: 10px;
   }
 }
 .primary {

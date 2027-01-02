@@ -108,6 +108,8 @@
         <div
           class="pitch-readout"
           [attr.data-testid]="measurement() ? 'pitch-readout' : 'no-pitch'"
+          [class.is-held]="isHeld()"
+          [class.is-unclear]="measurement() && !activeString()"
           [class.is-tuned]="isInTune()"
           [class.is-flat]="tuningStatus() === 'flat'"
           [class.is-sharp]="tuningStatus() === 'sharp'"

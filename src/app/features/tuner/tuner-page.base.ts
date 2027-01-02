@@ -2,9 +2,10 @@ import { computed, Directive, inject } from '@angular/core';
 import { AudioService } from '../../core/audio/audio.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { SettingsService } from '../../core/settings/settings.service';
+import { noteName } from '../../domain/tuner/note-names';
 import {
   centsFromTarget,
-  closestString,
+  detectString,
   getInstrument,
   getTuning,
   INSTRUMENTS,
@@ -19,12 +20,15 @@ import {
 export abstract class TunerPageBase {
   private readonly audio = inject(AudioService);
   private readonly settings = inject(SettingsService);
+  private readonly i18n = inject(I18nService);
   /** Interface texts in the active language. */
-  readonly t = inject(I18nService).messages;
+  readonly t = this.i18n.messages;
   readonly instruments = INSTRUMENTS;
   readonly meterTicks = Array.from({ length: 21 }, (_, index) => (index - 10) * 5);
   readonly status = this.audio.status;
   readonly measurement = this.audio.measurement;
+  /** The sound has faded; the display still shows its last reading. */
+  readonly isHeld = this.audio.isHeld;
   readonly inputLevel = this.audio.inputLevel;
   readonly selectionMode = computed(() => this.settings.settings().selectionMode);
   readonly selectedInstrumentId = computed(() => this.settings.settings().instrumentId);
@@ -43,12 +47,13 @@ export abstract class TunerPageBase {
   readonly strings = computed<readonly TuningString[]>(() =>
     this.activeTuning().strings.map((string) => ({
       ...string,
+      note: noteName(string.note, this.i18n.noteNames()),
       frequency: midiToFrequency(string.midi, this.referenceFrequency())
     }))
   );
   readonly automaticString = computed(() => {
     const measurement = this.measurement();
-    return measurement ? closestString(measurement.frequency, this.strings()) : null;
+    return measurement ? detectString(measurement.frequency, this.strings()) : null;
   });
   readonly activeString = computed<TuningString | null>(() => {
     if (this.selectionMode() === 'manual') {
@@ -84,6 +89,7 @@ export abstract class TunerPageBase {
     const t = this.t();
     if (!this.isListening()) return t.readoutIdle;
     if (!this.measurement()) return t.readoutListening;
+    if (!this.activeString()) return t.readoutUnclear;
     return this.selectionMode() === 'auto' ? t.readoutDetected : t.readoutSelected;
   });
   readonly statusMessage = computed(() => {
@@ -102,7 +108,7 @@ export abstract class TunerPageBase {
   readonly meterDescription = computed(() => {
     const t = this.t();
     const cents = this.deviationCents();
-    if (cents === null) return t.meterWaiting;
+    if (cents === null) return this.measurement() ? t.meterUnclear : t.meterWaiting;
     if (cents < -3) return t.meterFlat(Math.round(-cents));
     return cents > 3 ? t.meterSharp(Math.round(cents)) : t.meterTuned;
   });

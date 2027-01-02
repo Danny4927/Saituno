@@ -93,7 +93,7 @@ Instrument and tuning selection share the same pitch-detection engine. New prese
 
 ## Settings
 
-Reference pitch A4 (415–466 Hz), appearance (system, light, dark) and language (system, German, English) are stored on the device only.
+Reference pitch A4 (415–466 Hz), appearance (system, light, dark), language (system, German, English) and note names (by language, German, International) are stored on the device only.
 
 ## Audio engine
 

@@ -10,7 +10,7 @@ import {
 } from '../../core/settings/settings.service';
 import { LegalLinksComponent } from '../legal/legal-links.component';
 
-/** Reference pitch, appearance, language, legal links and licenses; used by website and app. */
+/** Reference pitch, appearance, language, note names, legal links and licenses; used by website and app. */
 @Component({
   selector: 'app-settings-panel',
   standalone: true,
@@ -53,6 +53,11 @@ export class SettingsPanelComponent {
   selectLanguage(event: Event): void {
     const language = (event.target as HTMLSelectElement).value as AppSettings['language'];
     void this.settingsService.update({ language });
+  }
+
+  selectNoteNames(event: Event): void {
+    const noteNames = (event.target as HTMLSelectElement).value as AppSettings['noteNames'];
+    void this.settingsService.update({ noteNames });
   }
 
   async loadLicenses(event: Event): Promise<void> {
