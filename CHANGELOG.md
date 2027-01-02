@@ -4,6 +4,15 @@ All notable user-facing changes to Saituno are documented here.
 
 The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+- Note names can be German (H, B, Es) or international (B, Bb, Eb). They follow the language unless chosen otherwise, so the German interface now says H instead of B.
+
+### Fixed
+- A string that is far out of tune is no longer mistaken for its neighbor, which could show the wrong tuning direction. The app now asks which string you are tuning.
+- The last reading stays visible in grey for a moment when a string fades.
+
 ## [0.1.3] - 2027-01-01
 
 ### Improved

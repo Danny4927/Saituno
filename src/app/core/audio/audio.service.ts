@@ -8,16 +8,22 @@ import {
 import { SettingsService } from '../settings/settings.service';
 import { frequencyToPitch } from './pitch-math';
 
+/** How long the last reading stays visible after the sound has faded. */
+export const HOLD_MS = 1500;
+
 @Injectable({ providedIn: 'root' })
 export class AudioService implements OnDestroy {
   private readonly settings = inject(SettingsService);
   private readonly _status = signal<AudioStatus>('idle');
   private readonly _measurement = signal<PitchMeasurement | null>(null);
+  private readonly _isHeld = signal(false);
   private readonly _errorKey = signal<AudioErrorKey | null>(null);
   private readonly _inputLevel = signal(0);
 
   readonly status = this._status.asReadonly();
   readonly measurement = this._measurement.asReadonly();
+  /** True while `measurement` is the last reading of a sound that has faded. */
+  readonly isHeld = this._isHeld.asReadonly();
   readonly errorKey = this._errorKey.asReadonly();
   readonly inputLevel = this._inputLevel.asReadonly();
 
@@ -29,6 +35,7 @@ export class AudioService implements OnDestroy {
   private recentFrequencies: number[] = [];
   private startInProgress = false;
   private receivedWorkletMessage = false;
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
   private startupTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly handleVisibilityChange = (): void => {
@@ -76,7 +83,7 @@ export class AudioService implements OnDestroy {
 
     this.startInProgress = true;
     this._status.set('requesting');
-    this._measurement.set(null);
+    this.clearMeasurement();
     this._inputLevel.set(0);
     this._errorKey.set(null);
     this.recentFrequencies = [];
@@ -185,7 +192,7 @@ export class AudioService implements OnDestroy {
   async stop(): Promise<void> {
     await this.releaseAudioResources();
     this.recentFrequencies = [];
-    this._measurement.set(null);
+    this.clearMeasurement();
     this._inputLevel.set(0);
     this._errorKey.set(null);
     this._status.set('idle');
@@ -198,6 +205,7 @@ export class AudioService implements OnDestroy {
     if (typeof window !== 'undefined') {
       window.removeEventListener('pagehide', this.handlePageHide);
     }
+    this.endHold();
     void this.releaseAudioResources();
   }
 
@@ -205,7 +213,7 @@ export class AudioService implements OnDestroy {
     if (this._status() !== 'listening') return;
     this._status.set('paused');
     this._errorKey.set('background');
-    this._measurement.set(null);
+    this.clearMeasurement();
     this._inputLevel.set(0);
     this.recentFrequencies = [];
     await this.releaseAudioResources();
@@ -221,6 +229,24 @@ export class AudioService implements OnDestroy {
     if (this.audioContext.state !== 'running') {
       throw new Error('The AudioContext is not running.');
     }
+  }
+
+  /** Keeps the last reading for a moment, so a fading string can still be read. */
+  private holdMeasurement(): void {
+    if (!this._measurement() || this._isHeld()) return;
+    this._isHeld.set(true);
+    this.holdTimer = setTimeout(() => this.clearMeasurement(), HOLD_MS);
+  }
+
+  private endHold(): void {
+    if (this.holdTimer !== null) clearTimeout(this.holdTimer);
+    this.holdTimer = null;
+    this._isHeld.set(false);
+  }
+
+  private clearMeasurement(): void {
+    this.endHold();
+    this._measurement.set(null);
   }
 
   private clearStartupTimer(): void {
@@ -240,7 +266,7 @@ export class AudioService implements OnDestroy {
     if (message.type !== 'measurement') return;
     this._inputLevel.set(message.rms);
     if (!message.frequency || message.confidence < 0.65) {
-      this._measurement.set(null);
+      this.holdMeasurement();
       this.recentFrequencies = [];
       return;
     }
@@ -251,10 +277,11 @@ export class AudioService implements OnDestroy {
     const frequency = sorted[Math.floor(sorted.length / 2)];
     const pitch = frequencyToPitch(frequency, this.settings.settings().referenceFrequency);
     if (!pitch) {
-      this._measurement.set(null);
+      this.clearMeasurement();
       return;
     }
 
+    this.endHold();
     this._measurement.set({
       ...pitch,
       confidence: message.confidence,

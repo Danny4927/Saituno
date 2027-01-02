@@ -168,9 +168,14 @@ describe('SettingsService', () => {
     expect(Preferences.get).toHaveBeenCalledWith({ key: 'saituno.settings.v1' });
   });
 
-  it('persists reference pitch, theme and language', async () => {
+  it('persists reference pitch, theme, language and note names', async () => {
     const service = new SettingsService();
-    await service.update({ referenceFrequency: 442, theme: 'light', language: 'en' });
+    await service.update({
+      referenceFrequency: 442,
+      theme: 'light',
+      language: 'en',
+      noteNames: 'german'
+    });
     const saved = vi.mocked(Preferences.set).mock.lastCall![0].value;
     vi.mocked(Preferences.get).mockResolvedValue({ value: saved });
 
@@ -181,7 +186,8 @@ describe('SettingsService', () => {
       ...DEFAULT_SETTINGS,
       referenceFrequency: 442,
       theme: 'light',
-      language: 'en'
+      language: 'en',
+      noteNames: 'german'
     });
   });
 
@@ -191,6 +197,7 @@ describe('SettingsService', () => {
         instrumentId: 'unknown',
         referenceFrequency: 'loud',
         theme: 'pink',
+        noteNames: 'solfege',
         language: 'en'
       })
     });

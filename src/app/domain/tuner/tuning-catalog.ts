@@ -168,3 +168,28 @@ export function closestString(
     return candidateDistance < closestDistance ? candidate : closest;
   }, null);
 }
+
+/** Farthest distance at which the closest string still counts as the played one. */
+const MAX_STRING_DISTANCE_CENTS = 90;
+/** Closer competitors leave open which string is meant, e.g. between G4 and A4 of a ukulele. */
+const MIN_RUNNER_UP_DISTANCE_CENTS = 150;
+
+/**
+ * Like `closestString`, but returns null when the pitch is too far off to tell which string
+ * was played. A very slack string would otherwise be tuned towards its neighbor.
+ */
+export function detectString(
+  frequency: number,
+  strings: readonly TuningString[]
+): TuningString | null {
+  const closest = closestString(frequency, strings);
+  if (!closest) return null;
+  const distance = (string: TuningString): number =>
+    Math.abs(centsFromTarget(frequency, string.frequency) ?? Infinity);
+  const isClear =
+    distance(closest) <= MAX_STRING_DISTANCE_CENTS &&
+    strings.every(
+      (string) => string.midi === closest.midi || distance(string) >= MIN_RUNNER_UP_DISTANCE_CENTS
+    );
+  return isClear ? closest : null;
+}

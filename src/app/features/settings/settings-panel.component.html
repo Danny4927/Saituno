@@ -56,6 +56,20 @@
     <option value="en" lang="en" [selected]="settings().language === 'en'">English</option>
   </select>
 </label>
+<label class="row">
+  <span class="label">{{ t().noteNames }}</span>
+  <select (change)="selectNoteNames($event)" data-testid="note-names-select">
+    <option value="system" [selected]="settings().noteNames === 'system'">
+      {{ t().noteNamesSystem }}
+    </option>
+    <option value="german" [selected]="settings().noteNames === 'german'">
+      {{ t().noteNamesGerman }}
+    </option>
+    <option value="international" [selected]="settings().noteNames === 'international'">
+      {{ t().noteNamesInternational }}
+    </option>
+  </select>
+</label>
 <app-legal-links data-testid="legal-links" />
 <details class="licenses" (toggle)="loadLicenses($event)" data-testid="licenses">
   <summary>{{ t().licenses }}</summary>

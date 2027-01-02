@@ -1,0 +1,3 @@
+• No more wrong direction for strings far out of tune: the app asks which string you are tuning
+• Note names can be German or international
+• The last reading stays visible for a moment when a string fades

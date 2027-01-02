@@ -95,7 +95,8 @@ test('persists instrument, tuning and string selection after reload', async ({ p
         manualStringId: 'B0',
         referenceFrequency: 440,
         theme: 'system',
-        language: 'system'
+        language: 'system',
+        noteNames: 'system'
       })
     );
 
@@ -111,7 +112,8 @@ test('persists instrument, tuning and string selection after reload', async ({ p
         manualStringId: 'B0',
         referenceFrequency: 440,
         theme: 'system',
-        language: 'system'
+        language: 'system',
+        noteNames: 'system'
       })
     );
   await expect(page.getByTestId('instrument-select')).toHaveValue('bass');

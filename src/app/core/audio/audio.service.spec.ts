@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { DEFAULT_SETTINGS, SettingsService } from '../settings/settings.service';
-import { AudioService } from './audio.service';
+import { AudioService, HOLD_MS } from './audio.service';
 
 function createService(referenceFrequency = 440): AudioService {
   const settings = { settings: () => ({ ...DEFAULT_SETTINGS, referenceFrequency }) };
@@ -200,6 +200,59 @@ describe('AudioService', () => {
 
     expect(service.status()).toBe('paused');
     expect(stopTrack).toHaveBeenCalledOnce();
+  });
+
+  it('holds the last reading for a moment after the sound has faded', async () => {
+    const audioTrack = { readyState: 'live' as MediaStreamTrackState, stop: vi.fn() };
+    const getUserMedia = vi.fn().mockResolvedValue({
+      active: true,
+      getAudioTracks: () => [audioTrack],
+      getTracks: () => [audioTrack]
+    });
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    vi.stubGlobal('document', {
+      baseURI: 'https://saituno.test/',
+      visibilityState: 'visible',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn()
+    });
+    vi.stubGlobal('AudioContext', FakeAudioContext);
+    vi.stubGlobal('AudioWorkletNode', FakeAudioWorkletNode);
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+
+    const service = createService();
+    await service.start();
+    const hear = (frequency: number | null): void =>
+      FakeAudioWorkletNode.latest!.port.onmessage!({
+        data: { type: 'measurement', frequency, confidence: frequency ? 0.9 : 0, rms: 0.1 }
+      } as MessageEvent);
+
+    hear(null);
+    expect(service.isHeld()).toBe(false);
+
+    hear(110);
+    hear(null);
+    vi.advanceTimersByTime(HOLD_MS - 1);
+    hear(null);
+    expect(service.measurement()?.frequency).toBe(110);
+    expect(service.isHeld()).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(service.measurement()).toBeNull();
+    expect(service.isHeld()).toBe(false);
+
+    // A new sound ends the hold for good.
+    hear(110);
+    hear(null);
+    hear(220);
+    expect(service.isHeld()).toBe(false);
+    vi.advanceTimersByTime(HOLD_MS * 2);
+    expect(service.measurement()?.frequency).toBe(220);
+
+    hear(null);
+    await service.stop();
+    expect(service.measurement()).toBeNull();
+    expect(service.isHeld()).toBe(false);
   });
 
   it('names measured notes relative to the chosen reference pitch', async () => {

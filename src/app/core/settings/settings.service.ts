@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
+import type { NoteNames } from '../../domain/tuner/note-names';
 import { getInstrument, getTuning } from '../../domain/tuner/tuning-catalog';
 
 export interface AppSettings {
@@ -12,6 +13,8 @@ export interface AppSettings {
   readonly referenceFrequency: number;
   readonly theme: 'system' | 'light' | 'dark';
   readonly language: 'system' | 'de' | 'en';
+  /** "system" follows the language. */
+  readonly noteNames: 'system' | NoteNames;
 }
 
 const STORAGE_KEY = 'saituno.settings.v1';
@@ -27,7 +30,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   manualStringId: 'E2',
   referenceFrequency: DEFAULT_REFERENCE_FREQUENCY,
   theme: 'system',
-  language: 'system'
+  language: 'system',
+  noteNames: 'system'
 };
 
 /** Rounds to 0.1 Hz and limits to the supported range; invalid input becomes 440 Hz. */
@@ -58,7 +62,11 @@ function validate(candidate: Partial<AppSettings>): AppSettings {
     referenceFrequency: normalizeReferenceFrequency(candidate.referenceFrequency),
     theme: candidate.theme === 'light' || candidate.theme === 'dark' ? candidate.theme : 'system',
     language:
-      candidate.language === 'de' || candidate.language === 'en' ? candidate.language : 'system'
+      candidate.language === 'de' || candidate.language === 'en' ? candidate.language : 'system',
+    noteNames:
+      candidate.noteNames === 'german' || candidate.noteNames === 'international'
+        ? candidate.noteNames
+        : 'system'
   };
 }
 

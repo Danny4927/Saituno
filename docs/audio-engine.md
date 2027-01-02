@@ -19,6 +19,7 @@ User gesture
   -> confidence and RMS gate
   -> median of up to 5 recent frequency estimates
   -> frequency -> nearest MIDI note + target frequency + cents
+  -> last reading held for 1.5 s (greyed out) when the pitch is lost
   -> Angular Signals -> prototype view
 ```
 
@@ -61,6 +62,10 @@ The service exposes readonly Signals for status, the latest pitch measurement an
 - target frequency: `440 * 2 ** ((nearest MIDI note - 69) / 12)`
 
 The reference frequency comes from the settings (415–466 Hz, default 440 Hz). String targets use the same value.
+
+## Automatic string detection
+
+`detectString` in `tuning-catalog.ts` names the closest string only if the pitch is at most 90 cents away and no other string is within 150 cents. Otherwise the app shows no direction and asks the user to tap the string. A string can still be mistaken when it is so far off that it lands close to its neighbor's pitch, e.g. a B string tuned down almost to G. Only the manual selection avoids that.
 
 ## Test coverage
 

@@ -34,6 +34,7 @@
       class="stage"
       [attr.aria-label]="t().tunerDisplay"
       [class.is-live]="isListening()"
+      [class.is-held]="isHeld()"
       [class.is-tuned]="isInTune()"
       [class.is-flat]="tuningStatus() === 'flat'"
       [class.is-sharp]="tuningStatus() === 'sharp'"

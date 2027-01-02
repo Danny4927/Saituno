@@ -42,6 +42,20 @@ test.describe('installed app', () => {
     });
   }
 
+  for (const width of [320, 360]) {
+    test(`shows long German note names on one line at ${width} pixels`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 640 });
+      await page.getByTestId('open-sheet').click();
+      await page.getByTestId('tuning-guitar-eb-standard').click();
+      await page.getByTestId('close-sheet').click();
+      await expect(page.getByTestId('string-Db3')).toContainText('Des3');
+      const overflow = await page
+        .locator('.string')
+        .evaluateAll((buttons) => buttons.map((b) => b.scrollWidth - b.clientWidth));
+      expect(overflow).toEqual([0, 0, 0, 0, 0, 0]);
+    });
+  }
+
   test('selects instrument and tuning in the bottom sheet', async ({ page }) => {
     await page.getByTestId('open-sheet').click();
     await expect(page.getByTestId('selection-sheet')).toBeVisible();
@@ -53,7 +67,7 @@ test.describe('installed app', () => {
     await expect(page.getByTestId('open-sheet')).toContainText('5-Saiter Standard');
     await page.getByTestId('string-B0').click();
     await expect(page.getByTestId('string-B0')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('app-note')).toContainText('B0');
+    await expect(page.getByTestId('app-note')).toContainText('H0');
     // The sheet must open again after it was dismissed.
     await page.getByTestId('open-sheet').click();
     await expect(page.getByTestId('selection-sheet')).toBeVisible();
