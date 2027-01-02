@@ -42,7 +42,7 @@ test.describe('installed app', () => {
     });
   }
 
-  for (const width of [320, 360]) {
+  for (const width of [320, 360, 390]) {
     test(`shows long German note names on one line at ${width} pixels`, async ({ page }) => {
       await page.setViewportSize({ width, height: 640 });
       await page.getByTestId('open-sheet').click();

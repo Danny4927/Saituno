@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import {
   IonContent,
   IonHeader,
@@ -48,6 +48,8 @@ export class TunerAppPage extends TunerPageBase {
     major: cents % 25 === 0,
     transform: this.rotation(cents)
   }));
+
+  readonly hasLongNames = computed(() => this.strings().some(({ note }) => note.length > 1));
 
   constructor() {
     super();

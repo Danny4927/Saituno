@@ -244,8 +244,7 @@ ion-segment-button {
   border-radius: 16px;
   background: var(--raised);
   color: var(--text);
-  // Smaller on narrow phones, where "Des" and "Ges" would not fit otherwise.
-  font-size: clamp(15px, calc(9vw - 14px), 20px);
+  font-size: 20px;
   white-space: nowrap;
   font-weight: 650;
   transition: transform 100ms ease;
@@ -262,6 +261,17 @@ ion-segment-button {
   }
   &:active {
     transform: scale(0.94);
+  }
+}
+// "Des" and "Ges" would not fit on narrow phones otherwise.
+.strings.has-long-names {
+  gap: 4px;
+
+  .string {
+    font-size: clamp(14px, calc(5vw - 2px), 20px);
+  }
+  sub {
+    font-size: 10px;
   }
 }
 .primary {
@@ -342,11 +352,6 @@ ion-radio {
   color: var(--muted);
 }
 
-@media (max-width: 379px) {
-  .strings {
-    gap: 4px;
-  }
-}
 @media (orientation: landscape) and (max-height: 520px) {
   ion-toolbar {
     --min-height: 48px;
